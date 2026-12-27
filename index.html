@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Trolley</title>
+<style>
+  :root { --charcoal:#2b2f36; --white:#ffffff; --blue:#1f5eff; --grey:#aeb4bd; }
+  * { box-sizing:border-box; margin:0; padding:0; font-family:Arial, sans-serif; }
+  body { background:var(--charcoal); color:var(--white); min-height:100vh; }
+
+  /* SPLASH */
+  #splash { position:fixed; inset:0; background:var(--charcoal); display:flex; flex-direction:column; align-items:center; justify-content:center; overflow:hidden; z-index:10; transition:opacity .5s; }
+  #trolley { font-size:80px; position:absolute; top:35%; left:0; transform:translateX(-150px); }
+  #splashText { margin-top:140px; text-align:center; opacity:0; transition:opacity 1s; }
+  #splashText h1 { font-size:34px; }
+  #splashText p { color:var(--grey); margin-top:8px; }
+
+  /* OPENING SCREEN */
+  #home { display:none; padding:16px; }
+  .top { text-align:center; margin-bottom:20px; }
+  .top h2 { font-size:20px; }
+  .top small { color:var(--grey); }
+  select { width:100%; padding:14px; margin:8px 0; border-radius:10px; border:none; font-size:16px; }
+  select:disabled { opacity:.5; }
+  #empty { text-align:center; color:var(--grey); margin-top:60px; }
+
+  /* LIMIT POP-UP */
+  #limitBox { display:none; position:fixed; inset:0; background:rgba(0,0,0,.6); align-items:center; justify-content:center; z-index:20; }
+  .card { background:var(--white); color:#222; padding:22px; border-radius:14px; width:85%; max-width:340px; text-align:center; }
+  .card h3 { margin-bottom:12px; }
+  .card input { width:100%; padding:12px; font-size:18px; border:1px solid #ccc; border-radius:8px; margin-bottom:12px; text-align:center; }
+  .btn { display:block; width:100%; padding:12px; border:none; border-radius:8px; font-size:16px; margin-top:8px; cursor:pointer; }
+  .blue { background:var(--blue); color:var(--white); }
+  .plain { background:#e6e8ec; color:#222; }
+</style>
+</head>
+<body>
+
+<div id="splash">
+  <div id="trolley">&#128722;</div>
+  <div id="splashText"><h1>My Trolley</h1><p>Shop smarter, spend less</p></div>
+</div>
+
+<div id="home">
+  <div class="top"><h2>My Trolley</h2><small>Shop smarter, spend less</small></div>
+  <select id="location"><option value="">Select location</option></select>
+  <select id="shop" disabled><option value="">Select shop</option></select>
+  <p id="empty">Select a location and a shop</p>
+</div>
+
+<div id="limitBox">
+  <div class="card">
+    <h3>Set your limit</h3>
+    <input id="limitInput" type="number" placeholder="R 1000">
+    <button class="btn blue" onclick="setLimit()">Set limit</button>
+    <button class="btn plain" onclick="ignoreLimit()">Ignore</button>
+  </div>
+</div>
+
+<script>
+  // Test data for now (later this comes from Google Sheets)
+  var shopsByLocation = {
+    "Barberton": ["Usave", "Spar", "Boxer", "Shoprite"]
+  };
+  var limit = null;
+  var chosenShop = null;
+
+  // Splash sequence: roll in, pause, text fades in, roll out, then show home
+  var trolley = document.getElementById('trolley');
+  var text = document.getElementById('splashText');
+  var w = window.innerWidth;
+  var centre = (w / 2) - 40;
+
+  trolley.style.transition = 'transform 1.5s ease-out';
+  setTimeout(function(){ trolley.style.transform = 'translateX(' + centre + 'px)'; }, 100);
+  setTimeout(function(){ text.style.opacity = 1; }, 1700);
+  setTimeout(function(){
+    trolley.style.transition = 'transform 1.2s ease-in';
+    trolley.style.transform = 'translateX(' + (w + 150) + 'px)';
+  }, 3300);
+  setTimeout(function(){
+    document.getElementById('splash').style.opacity = 0;
+    document.getElementById('home').style.display = 'block';
+  }, 4600);
+  setTimeout(function(){ document.getElementById('splash').style.display = 'none'; }, 5100);
+
+  // Fill the location list
+  var locSelect = document.getElementById('location');
+  var shopSelect = document.getElementById('shop');
+  Object.keys(shopsByLocation).forEach(function(l){
+    var o = document.createElement('option'); o.value = l; o.textContent = l; locSelect.appendChild(o);
+  });
+
+  locSelect.onchange = function(){
+    shopSelect.innerHTML = '<option value="">Select shop</option>';
+    if (locSelect.value) {
+      shopsByLocation[locSelect.value].forEach(function(s){
+        var o = document.createElement('option'); o.value = s; o.textContent = s; shopSelect.appendChild(o);
+      });
+      shopSelect.disabled = false;
+    } else { shopSelect.disabled = true; }
+  };
+
+  shopSelect.onchange = function(){
+    if (shopSelect.value) {
+      chosenShop = shopSelect.value;
+      document.getElementById('limitBox').style.display = 'flex';
+    }
+  };
+
+  function setLimit(){
+    var v = parseFloat(document.getElementById('limitInput').value);
+    limit = isNaN(v) ? null : v;
+    afterLimit();
+  }
+  function ignoreLimit(){ limit = null; afterLimit(); }
+  function afterLimit(){
+    document.getElementById('limitBox').style.display = 'none';
+    document.getElementById('empty').textContent = chosenShop + ' selected' + (limit ? ', limit R' + limit : ', no limit') + '. Products come in the next step.';
+  }
+</script>
+</body>
+</html>
