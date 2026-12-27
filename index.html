@@ -11,7 +11,11 @@
 
   /* SPLASH */
   #splash { position:fixed; inset:0; background:var(--charcoal); display:flex; flex-direction:column; align-items:center; justify-content:center; overflow:hidden; z-index:10; transition:opacity .5s; }
-  #trolley { font-size:80px; position:absolute; top:35%; left:0; transform:translateX(-150px); }
+  #trolley { position:absolute; top:32%; left:0; width:120px; height:100px; transform:translateX(-200px); }
+  #trolley svg { width:120px; height:100px; overflow:visible; }
+  .wheel { transform-box:fill-box; transform-origin:center; }
+  .spinning .wheel { animation:spin .6s linear infinite; }
+  @keyframes spin { from { transform:rotate(0deg); } to { transform:rotate(360deg); } }
   #splashText { margin-top:140px; text-align:center; opacity:0; transition:opacity 1s; }
   #splashText h1 { font-size:34px; }
   #splashText p { color:var(--grey); margin-top:8px; }
@@ -38,7 +42,19 @@
 <body>
 
 <div id="splash">
-  <div id="trolley">&#128722;</div>
+  <div id="trolley" class="spinning">
+    <svg viewBox="0 0 120 100">
+      <!-- handle -->
+      <path d="M2 8 H18 L30 62 H98" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+      <!-- basket -->
+      <path d="M22 24 H112 L100 62 H30 Z" fill="#ffffff" fill-opacity="0.15" stroke="#ffffff" stroke-width="5" stroke-linejoin="round"/>
+      <!-- basket lines -->
+      <path d="M50 24 L46 62 M76 24 L72 62" stroke="#1f5eff" stroke-width="5" stroke-linecap="round"/>
+      <!-- wheels -->
+      <g class="wheel"><circle cx="42" cy="82" r="11" fill="#1f5eff"/><circle cx="42" cy="82" r="4" fill="#2b2f36"/><line x1="42" y1="71" x2="42" y2="93" stroke="#2b2f36" stroke-width="3"/></g>
+      <g class="wheel"><circle cx="90" cy="82" r="11" fill="#1f5eff"/><circle cx="90" cy="82" r="4" fill="#2b2f36"/><line x1="90" y1="71" x2="90" y2="93" stroke="#2b2f36" stroke-width="3"/></g>
+    </svg>
+  </div>
   <div id="splashText"><h1>My Trolley</h1><p>Shop smarter, spend less</p></div>
 </div>
 
@@ -66,18 +82,21 @@
   var limit = null;
   var chosenShop = null;
 
-  // Splash sequence: roll in, pause, text fades in, roll out, then show home
-  var trolley = document.getElementById('trolley');
+  // Splash sequence: roll in (wheels spinning), stop in the centre and the wheels stop,
+  // text fades in, wheels spin again and trolley rolls out to the right, then show home
+  var trolleyBox = document.getElementById('trolley');
   var text = document.getElementById('splashText');
   var w = window.innerWidth;
-  var centre = (w / 2) - 40;
+  var centre = (w / 2) - 60;
 
-  trolley.style.transition = 'transform 1.5s ease-out';
-  setTimeout(function(){ trolley.style.transform = 'translateX(' + centre + 'px)'; }, 100);
+  trolleyBox.style.transition = 'transform 1.5s ease-out';
+  setTimeout(function(){ trolleyBox.style.transform = 'translateX(' + centre + 'px)'; }, 100);
+  setTimeout(function(){ trolleyBox.classList.remove('spinning'); }, 1600);
   setTimeout(function(){ text.style.opacity = 1; }, 1700);
   setTimeout(function(){
-    trolley.style.transition = 'transform 1.2s ease-in';
-    trolley.style.transform = 'translateX(' + (w + 150) + 'px)';
+    trolleyBox.classList.add('spinning');
+    trolleyBox.style.transition = 'transform 1.2s ease-in';
+    trolleyBox.style.transform = 'translateX(' + (w + 200) + 'px)';
   }, 3300);
   setTimeout(function(){
     document.getElementById('splash').style.opacity = 0;
