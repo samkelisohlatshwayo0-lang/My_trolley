@@ -21,16 +21,20 @@
   #splashText p { color:var(--grey); margin-top:8px; }
 
   /* HOME */
-  #home { display:none; padding:16px; padding-bottom:110px; }
+  #home { display:none; padding:16px; padding-bottom:80px; }
   .top { text-align:center; margin-bottom:14px; position:relative; }
   .top h2 { font-size:20px; }
   .top small { color:var(--grey); }
   select { width:100%; padding:14px; margin:6px 0; border-radius:10px; border:none; font-size:16px; }
   select:disabled { opacity:.5; }
   #empty { text-align:center; color:var(--grey); margin-top:60px; }
+  #pickers { display:block; }
 
-  /* SPECIALS TOGGLE (top right of shop view) */
-  #specialsToggle { display:none; position:absolute; right:0; top:0; background:var(--charcoal); border:2px solid var(--blue); color:var(--white); padding:6px 10px; border-radius:16px; font-size:13px; cursor:pointer; }
+  /* SHOP HEADER (back button + shop name + specials switch) */
+  #shopHeader { display:none; align-items:center; justify-content:space-between; margin-bottom:10px; }
+  #backBtn { background:#3a3f48; color:var(--white); border:none; border-radius:16px; padding:8px 12px; font-size:14px; cursor:pointer; }
+  #shopName { font-size:17px; font-weight:bold; }
+  #specialsToggle { background:var(--charcoal); border:2px solid var(--blue); color:var(--white); padding:6px 10px; border-radius:16px; font-size:13px; cursor:pointer; }
   #specialsToggle.on { background:var(--blue); }
 
   /* SHOP VIEW */
@@ -52,21 +56,23 @@
   .cmp { background:#e6e8ec; color:#222; border:none; border-radius:8px; padding:8px 8px; font-size:12px; cursor:pointer; }
   .plus { background:var(--blue); color:var(--white); border:none; border-radius:50%; width:36px; height:36px; font-size:22px; cursor:pointer; }
 
-  /* BOTTOM BAR */
-  #bar { display:none; position:fixed; left:0; right:0; bottom:0; background:var(--white); color:#222; padding:10px 14px; z-index:30; box-shadow:0 -2px 8px rgba(0,0,0,.3); }
-  .barTop { display:flex; justify-content:space-between; font-size:14px; }
-  #limitTrack { height:8px; background:#dfe3e8; border-radius:4px; margin:6px 0; overflow:hidden; }
+  /* SLIM BOTTOM BAR */
+  #bar { display:none; position:fixed; left:0; right:0; bottom:0; background:var(--white); color:#222; padding:6px 10px; z-index:30; box-shadow:0 -2px 6px rgba(0,0,0,.25); }
+  #limitTrack { height:4px; background:#dfe3e8; border-radius:2px; margin-bottom:5px; overflow:hidden; }
   #limitFill { height:100%; width:0; background:var(--blue); }
   #limitFill.over { background:#d62d2d; }
-  .barBtns { display:flex; gap:8px; }
-  #setLimitBtn { flex:1; padding:10px; border:none; border-radius:8px; background:#e6e8ec; font-size:14px; cursor:pointer; }
-  #trolleyBtn { flex:1; padding:10px; border:none; border-radius:8px; background:var(--blue); color:var(--white); font-size:14px; cursor:pointer; }
-  #warn { color:#d62d2d; font-size:13px; margin-top:4px; display:none; }
+  .barRow { display:flex; align-items:center; gap:8px; }
+  .barText { flex:1; font-size:12px; line-height:1.3; }
+  .barText b { font-size:13px; }
+  #warn { color:#d62d2d; font-size:11px; display:none; }
+  #setLimitBtn { padding:7px 10px; border:none; border-radius:8px; background:#e6e8ec; font-size:12px; cursor:pointer; }
+  #trolleyBtn { padding:7px 12px; border:none; border-radius:8px; background:var(--blue); color:var(--white); font-size:12px; cursor:pointer; }
 
   /* POP-UPS */
   .overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,.6); align-items:center; justify-content:center; z-index:40; }
   .card { background:var(--white); color:#222; padding:22px; border-radius:14px; width:85%; max-width:340px; text-align:center; }
   .card h3 { margin-bottom:12px; }
+  .card p { margin-bottom:6px; }
   .card input { width:100%; padding:12px; font-size:18px; border:1px solid #ccc; border-radius:8px; margin-bottom:12px; text-align:center; }
   .btn { display:block; width:100%; padding:12px; border:none; border-radius:8px; font-size:16px; margin-top:8px; cursor:pointer; }
   .blue { background:var(--blue); color:var(--white); }
@@ -99,13 +105,19 @@
 </div>
 
 <div id="home">
-  <div class="top">
-    <h2>My Trolley</h2><small>Shop smarter, spend less</small>
+  <div class="top" id="topTitle"><h2>My Trolley</h2><small>Shop smarter, spend less</small></div>
+
+  <div id="pickers">
+    <select id="location"><option value="">Select location</option></select>
+    <select id="shop" disabled><option value="">Select shop</option></select>
+    <p id="empty">Select a location and a shop</p>
+  </div>
+
+  <div id="shopHeader">
+    <button id="backBtn" onclick="askBack()">&larr; Back</button>
+    <span id="shopName"></span>
     <button id="specialsToggle" onclick="toggleSpecials()">Specials</button>
   </div>
-  <select id="location"><option value="">Select location</option></select>
-  <select id="shop" disabled><option value="">Select shop</option></select>
-  <p id="empty">Select a location and a shop</p>
 
   <div id="shopView">
     <input id="search" type="text" placeholder="Search products" oninput="render()">
@@ -122,10 +134,13 @@
 </div>
 
 <div id="bar">
-  <div class="barTop"><span id="limitText">No limit</span><span id="totalText">Total: R0.00</span></div>
   <div id="limitTrack"><div id="limitFill"></div></div>
-  <div id="warn"></div>
-  <div class="barBtns">
+  <div class="barRow">
+    <div class="barText">
+      <div id="limitText">No limit</div>
+      <div><b id="totalText">Total: R0.00</b></div>
+      <div id="warn"></div>
+    </div>
     <button id="setLimitBtn" onclick="openLimit()">Set limit</button>
     <button id="trolleyBtn" onclick="alert('The trolley screen comes in the next step')">Trolley</button>
   </div>
@@ -140,6 +155,15 @@
   </div>
 </div>
 
+<div id="backBox" class="overlay">
+  <div class="card">
+    <h3>Go back?</h3>
+    <p>Going back will clear your trolley. Continue?</p>
+    <button class="btn blue" onclick="goBack()">Yes, go back</button>
+    <button class="btn plain" onclick="document.getElementById('backBox').style.display='none'">Stay</button>
+  </div>
+</div>
+
 <script>
   // ---------- DEMO DATA (later this comes from Google Sheets) ----------
   var locations = {
@@ -150,7 +174,6 @@
       "Shoprite": { place:"Barberton Plaza", km:"3.1 km", special:true }
     }
   };
-  // category, sub, name, price, special
   var products = [
     { cat:"Drinks", sub:"Soft drinks", name:"Coca-Cola Zero Sugar 2L", price:17.99, special:true, note:"2 for R30" },
     { cat:"Drinks", sub:"Soft drinks", name:"Coca-Cola Original 2L", price:17.99, special:false },
@@ -225,18 +248,40 @@
   }
   function closeSpecials(){ document.getElementById('specialsScreen').style.display = 'none'; }
 
-  // ---------- START SHOP ----------
+  // ---------- START SHOP: hide pickers, show back button and shop name ----------
   function startShop(s, askLimit){
     chosenShop = s; total = 0; specialsOnly = false;
     activeCat = "All"; activeSub = "All";
     document.getElementById('specialsToggle').classList.remove('on');
-    document.getElementById('empty').style.display = 'none';
+    document.getElementById('pickers').style.display = 'none';
+    document.getElementById('topTitle').style.display = 'none';
+    document.getElementById('shopHeader').style.display = 'flex';
+    document.getElementById('shopName').textContent = s;
     document.getElementById('shopView').style.display = 'block';
-    document.getElementById('specialsToggle').style.display = 'block';
     document.getElementById('bar').style.display = 'block';
     updateBar();
     render();
     if (askLimit) { document.getElementById('limitBox').style.display = 'flex'; }
+  }
+
+  // ---------- BACK: ask, then return to the first screen with a fresh start ----------
+  function askBack(){
+    if (total > 0) { document.getElementById('backBox').style.display = 'flex'; }
+    else { goBack(); }
+  }
+  function goBack(){
+    document.getElementById('backBox').style.display = 'none';
+    chosenShop = null; total = 0; limit = null; specialsOnly = false;
+    document.getElementById('shopHeader').style.display = 'none';
+    document.getElementById('shopView').style.display = 'none';
+    document.getElementById('bar').style.display = 'none';
+    document.getElementById('pickers').style.display = 'block';
+    document.getElementById('topTitle').style.display = 'block';
+    locSelect.value = '';
+    shopSelect.innerHTML = '<option value="">Select shop</option>';
+    shopSelect.disabled = true;
+    document.getElementById('search').value = '';
+    document.getElementById('limitInput').value = '';
   }
 
   // ---------- LIMIT ----------
@@ -256,7 +301,7 @@
     document.getElementById('setLimitBtn').textContent = limit ? 'Change limit' : 'Set limit';
     if (limit) {
       var left = limit - total;
-      document.getElementById('limitText').textContent = 'Limit: R' + limit.toFixed(2) + '  |  Left: R' + (left > 0 ? left.toFixed(2) : '0.00');
+      document.getElementById('limitText').textContent = 'Limit R' + limit.toFixed(2) + '  |  Left R' + (left > 0 ? left.toFixed(2) : '0.00');
       document.getElementById('limitTrack').style.display = 'block';
       var pct = Math.min(100, (total / limit) * 100);
       fill.style.width = pct + '%';
