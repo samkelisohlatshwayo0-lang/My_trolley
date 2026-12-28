@@ -3,98 +3,365 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#2b2f36">
 <title>My Trolley</title>
 <style>
-:root{--bg:#2b2f36;--blue:#1f5eff;--grey:#aeb4bd;--panel:#202020;--line:#393939}
-*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}body{background:var(--bg);color:white;min-height:100vh}button{cursor:pointer}
-#splash{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;z-index:100;transition:opacity .5s}
-#trolley{position:absolute;top:32%;left:0;width:120px;height:100px;transform:translateX(-200px)}#trolley svg{width:120px;height:100px;overflow:visible}.wheel{transform-box:fill-box;transform-origin:center}.spinning .wheel{animation:spin .6s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
-#splashText{margin-top:140px;text-align:center;opacity:0;transition:opacity 1s}#splashText h1{font-size:34px}#splashText p{color:var(--grey);margin-top:8px}
-#home{display:none;padding:16px 16px 100px}.top{text-align:center;margin-bottom:14px}.top h2{font-size:20px}.top small{color:var(--grey)}
-select{width:100%;padding:14px;margin:6px 0;border-radius:10px;border:0;font-size:16px}select:disabled{opacity:.5}#empty{text-align:center;color:var(--grey);margin-top:60px}
-#shopHeader{display:none;align-items:center;justify-content:space-between;gap:7px;margin-bottom:10px}#backBtn{background:#3a3f48;color:white;border:0;border-radius:18px;padding:9px 13px;font-size:14px}#shopName{font-size:17px;font-weight:bold}#specialsToggle{background:var(--bg);border:2px solid var(--blue);color:white;padding:7px 11px;border-radius:18px;font-size:13px}#specialsToggle.on{background:var(--blue)}
-#shopView{display:none}#search{width:100%;padding:13px;border-radius:10px;border:0;font-size:16px;margin:6px 0 10px}.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px}.chip{flex:0 0 auto;padding:9px 15px;border-radius:20px;background:#3a3f48;color:white;font-size:14px}.chip.active{background:var(--blue)}.sub .chip{background:#343841;font-size:13px}.sub .chip.active{background:var(--blue)}
-.row{background:white;color:#222;border-radius:12px;padding:9px;margin:9px 0;display:flex;align-items:center;gap:9px}.photo{width:52px;height:52px;border-radius:8px;background:#dfe3e8;display:flex;align-items:center;justify-content:center;font-size:11px;color:#777;flex:0 0 auto}.info{flex:1;min-width:0}.name{font-size:14px;font-weight:bold;line-height:1.25}.price{font-size:14px;color:#222;margin-top:3px}.badge{display:inline-block;background:var(--blue);color:white;font-size:11px;padding:3px 7px;border-radius:10px;margin-left:5px}.cmp{background:#e6e8ec;color:#222;border:0;border-radius:9px;padding:9px 8px;font-size:12px}.plus{background:var(--blue);color:white;border:0;border-radius:50%;width:38px;height:38px;font-size:23px;flex:0 0 auto}
-#bar{display:none;position:fixed;left:0;right:0;bottom:0;background:white;color:#222;padding:7px 10px;z-index:30;box-shadow:0 -2px 6px #0004}#limitTrack{height:4px;background:#dfe3e8;border-radius:2px;margin-bottom:6px;overflow:hidden}#limitFill{height:100%;width:0;background:var(--blue)}#limitFill.over{background:#d62d2d}.barRow{display:flex;align-items:center;gap:7px}.barText{flex:1;font-size:12px;line-height:1.35}.barText b{font-size:13px}#warn{color:#d62d2d;font-size:11px;display:none}#setLimitBtn{padding:8px 9px;border:0;border-radius:9px;background:#e6e8ec;font-size:12px}#trolleyBtn{padding:8px 12px;border:0;border-radius:9px;background:var(--blue);color:white;font-size:12px}
-.overlay{display:none;position:fixed;inset:0;background:#0009;align-items:center;justify-content:center;z-index:80;padding:18px}.card{background:white;color:#222;padding:22px;border-radius:14px;width:100%;max-width:340px;text-align:center}.card h3{margin-bottom:12px}.card p{margin-bottom:8px}.card input{width:100%;padding:12px;font-size:18px;border:1px solid #ccc;border-radius:8px;margin:8px 0 12px;text-align:center}.btn{display:block;width:100%;padding:12px;border:0;border-radius:9px;font-size:16px;margin-top:8px}.blue{background:var(--blue);color:white}.plain{background:#e6e8ec;color:#222}
-#specialsScreen{display:none;position:fixed;inset:0;background:var(--bg);z-index:60;overflow-y:auto;padding:16px}.specTop{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:10px}#closeSpecials{background:#3a3f48;color:white;border:0;border-radius:18px;padding:9px 14px;font-size:14px}.shopCard{background:white;color:#222;border-radius:12px;padding:10px;margin:10px 0;display:flex;gap:12px;align-items:center}.shopPhoto{width:64px;height:64px;border-radius:10px;background:#dfe3e8;display:flex;align-items:center;justify-content:center;font-size:11px;color:#777;flex:0 0 auto}.shopInfo{flex:1}.shopInfo b{font-size:16px}.shopInfo div{font-size:13px;color:#555;margin-top:3px}
-/* TROLLEY PAGE */
-#cartScreen{display:none;position:fixed;inset:0;z-index:70;overflow-y:auto;background:#171717;padding:18px 12px 28px}.cartShell{max-width:620px;margin:0 auto;background:#202020;border:1px solid #292929;border-radius:22px;padding:18px 12px 14px}.cartBrand{text-align:center;padding:8px 0 18px}.cartBrand h2{font-size:20px;font-weight:500}.cartBrand p{color:#929292;font-size:14px;margin-top:4px}.cartPanel{border:1px solid #383838;border-radius:18px;overflow:hidden}.cartHead{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:15px 14px;border-bottom:1px solid #383838}.cartHead h3{font-size:21px;font-weight:500}.cartHeadActions{display:flex;gap:7px}.outlineBtn{background:transparent;color:#eee;border:1px solid #454545;border-radius:13px;padding:9px 10px;font-size:13px}.clearBtn{color:#d86b78}
-.cartItem{display:flex;align-items:center;gap:10px;padding:15px 12px;border-bottom:1px solid #383838;min-height:94px}.cartItem:last-child{border-bottom:0}.cartIcon{width:54px;height:54px;flex:0 0 54px;border-radius:13px;background:#303030;display:flex;align-items:center;justify-content:center;color:#aaa;font-size:23px}.cartItemInfo{flex:1;min-width:0}.cartItemName{font-size:15px;line-height:1.25;overflow-wrap:anywhere}.cartItemPrice{color:#999;font-size:13px;margin-top:4px}.cartItemDeal{color:#83aaff;font-size:13px;margin-top:3px}.qtyControls{display:flex;align-items:center;gap:8px;flex:0 0 auto}.qtyBtn{width:37px;height:37px;border-radius:11px;border:1px solid #505050;background:transparent;color:#eee;font-size:22px}.qtyNumber{min-width:18px;text-align:center;font-size:15px}.removeBtn{display:block;margin:9px 0 0 auto;background:transparent;border:1px solid #494949;color:#d86b78;border-radius:11px;padding:8px 12px;font-size:12px}.cartEmpty{text-align:center;color:#999;padding:25px 12px;font-size:14px}
-.cartSummary{margin-top:14px;padding:17px 14px;border:1px solid #383838;border-radius:17px}.summaryLine{display:flex;justify-content:space-between;gap:12px;margin:8px 0;font-size:14px;color:#aaa}.summaryLine strong{color:#eee;font-weight:600}.summaryLimit{display:flex;justify-content:space-between;gap:10px;color:#999;font-size:13px;margin-top:17px}.summaryTrack{height:8px;border-radius:10px;background:#383838;overflow:hidden;margin:9px 0 14px}.summaryFill{height:100%;width:0;background:var(--blue)}.summaryFill.over{background:#d62d2d}.cartActions{display:flex;gap:10px;margin-top:15px}.cartActionBtn{flex:1;min-width:0;padding:13px 8px;border-radius:12px;font-size:14px;border:1px solid #454545;background:transparent;color:#eee}.checkoutBtn{background:#f1f1f1;color:#222;border-color:#f1f1f1}.cartSmallNote{color:#888;font-size:11px;margin-top:12px;line-height:1.4}
-@media(max-width:380px){.cartItem{gap:7px;padding:13px 8px}.cartIcon{width:44px;height:44px;flex-basis:44px}.qtyControls{gap:5px}.qtyBtn{width:32px;height:34px}.cartItemName{font-size:14px}.cartHead{padding:13px 10px}.outlineBtn{padding:8px;font-size:12px}.cartActions{gap:7px}.cartActionBtn{font-size:13px}}
+  :root { --charcoal:#2b2f36; --white:#ffffff; --blue:#1f5eff; --grey:#aeb4bd; --light:#f2f4f7; }
+  * { box-sizing:border-box; margin:0; padding:0; font-family:Arial, sans-serif; }
+  body { background:var(--charcoal); color:var(--white); min-height:100vh; }
+
+  /* SPLASH */
+  #splash { position:fixed; inset:0; background:var(--charcoal); display:flex; flex-direction:column; align-items:center; justify-content:center; overflow:hidden; z-index:90; transition:opacity .5s; }
+  #trolley { position:absolute; top:32%; left:0; width:120px; height:100px; transform:translateX(-200px); }
+  #trolley svg { width:120px; height:100px; overflow:visible; }
+  .wheel { transform-box:fill-box; transform-origin:center; }
+  .spinning .wheel { animation:spin .6s linear infinite; }
+  @keyframes spin { from { transform:rotate(0deg); } to { transform:rotate(360deg); } }
+  #splashText { margin-top:140px; text-align:center; opacity:0; transition:opacity 1s; }
+  #splashText h1 { font-size:34px; }
+  #splashText p { color:var(--grey); margin-top:8px; }
+
+  /* HOME */
+  #home { display:none; padding:16px; padding-bottom:90px; }
+  .top { text-align:center; margin-bottom:14px; position:relative; }
+  .top h2 { font-size:20px; }
+  .top small { color:var(--grey); }
+  select { width:100%; padding:14px; margin:6px 0; border-radius:10px; border:none; font-size:16px; }
+  select:disabled { opacity:.5; }
+  #empty { text-align:center; color:var(--grey); margin-top:60px; }
+  #pickers { display:block; }
+
+  /* SHOP HEADER */
+  #shopHeader { display:none; align-items:center; justify-content:space-between; margin-bottom:10px; }
+  #backBtn { background:#3a3f48; color:var(--white); border:none; border-radius:16px; padding:8px 12px; font-size:14px; cursor:pointer; }
+  #shopName { font-size:17px; font-weight:bold; }
+  #specialsToggle { background:var(--charcoal); border:2px solid var(--blue); color:var(--white); padding:6px 10px; border-radius:16px; font-size:13px; cursor:pointer; }
+  #specialsToggle.on { background:var(--blue); }
+
+  /* SHOP VIEW */
+  #shopView { display:none; }
+  #search { width:100%; padding:12px; border-radius:10px; border:none; font-size:16px; margin:6px 0 10px; }
+  .chips { display:flex; gap:8px; overflow-x:auto; padding-bottom:8px; }
+  .chip { flex:0 0 auto; padding:8px 14px; border-radius:18px; background:#3a3f48; color:var(--white); font-size:14px; cursor:pointer; }
+  .chip.active { background:var(--blue); }
+  .sub .chip { background:#343841; font-size:13px; }
+  .sub .chip.active { background:var(--blue); }
+
+  /* PRODUCT ROWS */
+  .row { background:var(--white); color:#222; border-radius:10px; padding:8px; margin:8px 0; display:flex; align-items:center; gap:10px; }
+  .photo { width:52px; height:52px; border-radius:8px; background:#dfe3e8; display:flex; align-items:center; justify-content:center; font-size:11px; color:#777; flex:0 0 auto; }
+  .info { flex:1; min-width:0; }
+  .name { font-size:14px; font-weight:bold; }
+  .price { font-size:14px; color:#222; margin-top:2px; }
+  .badge { display:inline-block; background:var(--blue); color:var(--white); font-size:11px; padding:2px 6px; border-radius:8px; margin-left:6px; }
+  .inTrolley { font-size:11px; color:var(--blue); margin-top:2px; }
+  .cmp { background:#e6e8ec; color:#222; border:none; border-radius:8px; padding:8px 8px; font-size:12px; cursor:pointer; }
+  .plus { background:var(--blue); color:var(--white); border:none; border-radius:50%; width:36px; height:36px; font-size:22px; cursor:pointer; }
+
+  /* SLIM BOTTOM BAR */
+  #bar { display:none; position:fixed; left:0; right:0; bottom:0; background:var(--white); color:#222; padding:6px 10px; z-index:30; box-shadow:0 -2px 6px rgba(0,0,0,.25); }
+  #limitTrack { height:4px; background:#dfe3e8; border-radius:2px; margin-bottom:5px; overflow:hidden; }
+  #limitFill { height:100%; width:0; background:var(--blue); }
+  #limitFill.over { background:#d62d2d; }
+  .barRow { display:flex; align-items:center; gap:8px; }
+  .barText { flex:1; font-size:12px; line-height:1.3; }
+  .barText b { font-size:13px; }
+  .warn { color:#d62d2d; font-size:11px; display:none; }
+  .smallBtn { padding:7px 10px; border:none; border-radius:8px; background:#e6e8ec; font-size:12px; cursor:pointer; color:#222; }
+  .blueBtn { padding:7px 12px; border:none; border-radius:8px; background:var(--blue); color:var(--white); font-size:12px; cursor:pointer; }
+
+  /* POP-UPS */
+  .overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,.6); align-items:center; justify-content:center; z-index:70; }
+  .card { background:var(--white); color:#222; padding:22px; border-radius:14px; width:85%; max-width:340px; text-align:center; }
+  .card h3 { margin-bottom:12px; }
+  .card p { margin-bottom:6px; }
+  .card input { width:100%; padding:12px; font-size:18px; border:1px solid #ccc; border-radius:8px; margin-bottom:12px; text-align:center; }
+  .btn { display:block; width:100%; padding:12px; border:none; border-radius:8px; font-size:16px; margin-top:8px; cursor:pointer; }
+  .blue { background:var(--blue); color:var(--white); }
+  .plain { background:#e6e8ec; color:#222; }
+
+  /* SPECIALS SCREEN */
+  #specialsScreen { display:none; position:fixed; inset:0; background:var(--charcoal); z-index:35; overflow-y:auto; padding:16px; }
+  .specTop { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+  #closeSpecials { background:#3a3f48; color:var(--white); border:none; border-radius:16px; padding:8px 14px; font-size:14px; cursor:pointer; }
+  .shopCard { background:var(--white); color:#222; border-radius:12px; padding:10px; margin:10px 0; display:flex; gap:12px; align-items:center; cursor:pointer; }
+  .shopPhoto { width:64px; height:64px; border-radius:10px; background:#dfe3e8; display:flex; align-items:center; justify-content:center; font-size:11px; color:#777; flex:0 0 auto; }
+  .shopInfo { flex:1; }
+  .shopInfo b { font-size:16px; }
+  .shopInfo div { font-size:13px; color:#555; margin-top:2px; }
+
+  /* TROLLEY SCREEN */
+  #trolleyScreen { display:none; position:fixed; inset:0; background:var(--charcoal); z-index:45; overflow-y:auto; padding:14px; padding-bottom:170px; }
+  .tTop { display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:10px; }
+  .tTop h3 { font-size:18px; }
+  .tBtns { display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end; }
+  .tBtns button { background:#3a3f48; color:var(--white); border:none; border-radius:14px; padding:7px 10px; font-size:12px; cursor:pointer; }
+  .tRow { background:var(--white); color:#222; border-radius:10px; padding:8px; margin:8px 0; display:flex; align-items:center; gap:8px; }
+  .tRow.bag { border:2px solid var(--blue); }
+  .qty { display:flex; align-items:center; gap:6px; }
+  .qty button { width:30px; height:30px; border:none; border-radius:50%; background:var(--blue); color:var(--white); font-size:18px; cursor:pointer; }
+  .qty span { min-width:20px; text-align:center; font-size:15px; }
+  .rm { background:#e6e8ec; color:#222; border:none; border-radius:8px; padding:7px 8px; font-size:12px; cursor:pointer; }
+  #emptyTrolley { text-align:center; color:var(--grey); margin-top:40px; }
+  #tBar { position:fixed; left:0; right:0; bottom:0; background:var(--white); color:#222; padding:10px 12px; z-index:46; box-shadow:0 -2px 8px rgba(0,0,0,.3); }
+  .tLine { display:flex; justify-content:space-between; font-size:14px; margin:2px 0; }
+  .tLine.big { font-size:16px; font-weight:bold; }
+  .tBarBtns { display:flex; gap:8px; margin-top:8px; }
+  .tBarBtns button { flex:1; padding:11px; border:none; border-radius:8px; font-size:14px; cursor:pointer; }
+
+  /* SLIP */
+  #slipBox { display:none; position:fixed; inset:0; background:rgba(0,0,0,.7); z-index:80; overflow-y:auto; padding:18px; }
+  .slip { background:#fffef8; color:#222; max-width:360px; margin:0 auto; padding:18px; border-radius:6px; font-family:'Courier New', monospace; }
+  .slip h3 { text-align:center; font-size:16px; }
+  .slip .c { text-align:center; font-size:12px; color:#555; }
+  .slip hr { border:none; border-top:1px dashed #999; margin:10px 0; }
+  .sLine { display:flex; justify-content:space-between; font-size:13px; margin:4px 0; gap:8px; }
+  .sLine.big { font-weight:bold; font-size:15px; }
+  .slipBtns { display:flex; gap:8px; max-width:360px; margin:12px auto 0; }
+  .slipBtns button { flex:1; padding:11px; border:none; border-radius:8px; font-size:14px; cursor:pointer; }
 </style>
 </head>
 <body>
-<div id="splash"><div id="trolley" class="spinning"><svg viewBox="0 0 120 100"><path d="M2 8 H18 L30 62 H98" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 24 H112 L100 62 H30 Z" fill="#fff" fill-opacity=".15" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><path d="M50 24 L46 62 M76 24 L72 62" stroke="#1f5eff" stroke-width="5" stroke-linecap="round"/><g class="wheel"><circle cx="42" cy="82" r="11" fill="#1f5eff"/><circle cx="42" cy="82" r="4" fill="#2b2f36"/><line x1="42" y1="71" x2="42" y2="93" stroke="#2b2f36" stroke-width="3"/></g><g class="wheel"><circle cx="90" cy="82" r="11" fill="#1f5eff"/><circle cx="90" cy="82" r="4" fill="#2b2f36"/><line x1="90" y1="71" x2="90" y2="93" stroke="#2b2f36" stroke-width="3"/></g></svg></div><div id="splashText"><h1>My Trolley</h1><p>Shop smarter, spend less</p></div></div>
-<div id="home">
- <div class="top" id="topTitle"><h2>My Trolley</h2><small>Shop smarter, spend less</small></div>
- <div id="pickers"><select id="location"><option value="">Select location</option></select><select id="shop" disabled><option value="">Select shop</option></select><p id="empty">Select a location and a shop</p></div>
- <div id="shopHeader"><button id="backBtn" onclick="askBack()">← Back</button><span id="shopName"></span><button id="specialsToggle" onclick="toggleSpecials()">Specials</button></div>
- <div id="shopView"><input id="search" type="text" placeholder="Search products" oninput="render()"><div class="chips" id="cats"></div><div class="chips sub" id="subs"></div><div id="list"></div></div>
+
+<div id="splash">
+  <div id="trolley" class="spinning">
+    <svg viewBox="0 0 120 100">
+      <path d="M2 8 H18 L30 62 H98" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M22 24 H112 L100 62 H30 Z" fill="#ffffff" fill-opacity="0.15" stroke="#ffffff" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M50 24 L46 62 M76 24 L72 62" stroke="#1f5eff" stroke-width="5" stroke-linecap="round"/>
+      <g class="wheel"><circle cx="42" cy="82" r="11" fill="#1f5eff"/><circle cx="42" cy="82" r="4" fill="#2b2f36"/><line x1="42" y1="71" x2="42" y2="93" stroke="#2b2f36" stroke-width="3"/></g>
+      <g class="wheel"><circle cx="90" cy="82" r="11" fill="#1f5eff"/><circle cx="90" cy="82" r="4" fill="#2b2f36"/><line x1="90" y1="71" x2="90" y2="93" stroke="#2b2f36" stroke-width="3"/></g>
+    </svg>
+  </div>
+  <div id="splashText"><h1>My Trolley</h1><p>Shop smarter, spend less</p></div>
 </div>
-<div id="specialsScreen"><div class="specTop"><h3 id="specTitle">Specials this month</h3><button id="closeSpecials" onclick="closeSpecials()">Close</button></div><div id="specList"></div><p style="color:#aeb4bd;font-size:12px;margin-top:14px;">Demo prices — verify in store.</p></div>
-<div id="bar"><div id="limitTrack"><div id="limitFill"></div></div><div class="barRow"><div class="barText"><div id="limitText">No limit</div><div><b id="totalText">Total: R0.00</b></div><div id="warn"></div></div><button id="setLimitBtn" onclick="openLimit()">Set limit</button><button id="trolleyBtn" onclick="openCart()">Trolley (0)</button></div></div>
-<div id="limitBox" class="overlay"><div class="card"><h3>Set your limit</h3><input id="limitInput" type="number" min="0" step=".01" placeholder="R 1000"><button class="btn blue" onclick="setLimit()">Set limit</button><button class="btn plain" onclick="ignoreLimit()">Ignore</button></div></div>
-<div id="backBox" class="overlay"><div class="card"><h3>Go back?</h3><p>Going back will clear your trolley. Continue?</p><button class="btn blue" onclick="goBack()">Yes, go back</button><button class="btn plain" onclick="closeBackBox()">Stay</button></div></div>
-<div id="cartScreen"><div class="cartShell">
- <div class="cartBrand"><h2>My Trolley</h2><p>Shop smarter, spend less</p></div>
- <div class="cartPanel"><div class="cartHead"><h3>Trolley</h3><div class="cartHeadActions"><button class="outlineBtn" onclick="shareTrolley()">♧ Share</button><button class="outlineBtn clearBtn" onclick="clearCart()">▤ Clear</button></div></div><div id="cartItems"></div></div>
- <div class="cartSummary"><div class="summaryLine"><span>Total</span><strong id="cartTotal">R0.00</strong></div><div class="summaryLine"><span>Cash to pay (rounded)</span><strong id="cashTotal">R0.00</strong></div><div class="summaryLimit"><span id="cartLimitText">No limit set</span><span id="cartLeftText"></span></div><div class="summaryTrack"><div class="summaryFill" id="cartLimitFill"></div></div><button class="outlineBtn" onclick="openLimitFromCart()">Change limit</button><div class="cartActions"><button class="cartActionBtn" onclick="continueShopping()">Continue shopping</button><button class="cartActionBtn checkoutBtn" onclick="checkoutDemo()">Checkout</button></div><p class="cartSmallNote">Checkout is a demo only. No payment will be taken.</p></div>
-</div></div>
+
+<div id="home">
+  <div class="top" id="topTitle"><h2>My Trolley</h2><small>Shop smarter, spend less</small></div>
+
+  <div id="pickers">
+    <select id="location"><option value="">Select location</option></select>
+    <select id="shop" disabled><option value="">Select shop</option></select>
+    <p id="empty">Select a location and a shop</p>
+  </div>
+
+  <div id="shopHeader">
+    <button id="backBtn" onclick="askBack()">&larr; Back</button>
+    <span id="shopName"></span>
+    <button id="specialsToggle" onclick="toggleSpecials()">Specials</button>
+  </div>
+
+  <div id="shopView">
+    <input id="search" type="text" placeholder="Search products" oninput="render()">
+    <div class="chips" id="cats"></div>
+    <div class="chips sub" id="subs"></div>
+    <div id="list"></div>
+  </div>
+</div>
+
+<div id="specialsScreen">
+  <div class="specTop"><h3 id="specTitle">Specials this month</h3><button id="closeSpecials" onclick="closeSpecials()">Close</button></div>
+  <div id="specList"></div>
+  <p style="color:#aeb4bd;font-size:12px;margin-top:14px;">Prices updated 28 December</p>
+</div>
+
+<!-- SLIM BAR on the shop screen -->
+<div id="bar">
+  <div id="limitTrack"><div id="limitFill"></div></div>
+  <div class="barRow">
+    <div class="barText">
+      <div id="limitText">No limit</div>
+      <div><b id="totalText">Total: R0.00</b></div>
+      <div id="warn" class="warn"></div>
+    </div>
+    <button class="smallBtn" id="setLimitBtn" onclick="openLimit()">Set limit</button>
+    <button class="blueBtn" onclick="openTrolley()">Trolley (<span id="countText">0</span>)</button>
+  </div>
+</div>
+
+<!-- TROLLEY SCREEN -->
+<div id="trolleyScreen">
+  <div class="tTop">
+    <button class="rm" onclick="closeTrolley()">&larr; Back</button>
+    <h3>Trolley</h3>
+    <div class="tBtns">
+      <button onclick="alert('Compare trolley comes in a later step')">Compare trolley</button>
+      <button onclick="shareList()">Share</button>
+      <button onclick="askClear()">Clear</button>
+    </div>
+  </div>
+  <div id="bagRow" class="tRow bag">
+    <div class="info"><div class="name">Plastic bag</div><div class="price">R<span id="bagPriceText">1.40</span> each</div></div>
+    <div class="qty"><button onclick="changeBag(-1)">-</button><span id="bagQty">0</span><button onclick="changeBag(1)">+</button></div>
+  </div>
+  <div id="tList"></div>
+  <p id="emptyTrolley">Your trolley is empty</p>
+
+  <div id="tBar">
+    <div class="tLine big"><span>Total</span><span id="tTotal">R0.00</span></div>
+    <div class="tLine"><span>Cash to pay (rounded)</span><span id="tCash">R0.00</span></div>
+    <div class="tLine" id="tLimitLine"><span id="tLimitText">No limit set</span><span id="tLeft"></span></div>
+    <div id="tWarn" class="warn"></div>
+    <div class="tBarBtns">
+      <button style="background:#e6e8ec;color:#222;" onclick="openLimit()" id="tSetLimit">Set limit</button>
+      <button style="background:#e6e8ec;color:#222;" onclick="closeTrolley()">Continue shopping</button>
+      <button style="background:#1f5eff;color:#fff;" onclick="openSlip()">Checkout</button>
+    </div>
+  </div>
+</div>
+
+<!-- SLIP -->
+<div id="slipBox">
+  <div class="slip" id="slipContent"></div>
+  <div class="slipBtns">
+    <button style="background:#1f5eff;color:#fff;" onclick="shareSlip()">Share</button>
+    <button style="background:#e6e8ec;color:#222;" onclick="saveSlip()">Save</button>
+    <button style="background:#e6e8ec;color:#222;" onclick="closeSlip()">Back to trolley</button>
+  </div>
+</div>
+
+<!-- POP-UPS -->
+<div id="limitBox" class="overlay">
+  <div class="card">
+    <h3>Set your limit</h3>
+    <input id="limitInput" type="number" placeholder="R 1000">
+    <button class="btn blue" onclick="setLimit()">Set limit</button>
+    <button class="btn plain" onclick="ignoreLimit()">Ignore</button>
+  </div>
+</div>
+
+<div id="backBox" class="overlay">
+  <div class="card">
+    <h3>Go back?</h3>
+    <p>Going back will clear your trolley. Continue?</p>
+    <button class="btn blue" onclick="goBack()">Yes, go back</button>
+    <button class="btn plain" onclick="document.getElementById('backBox').style.display='none'">Stay</button>
+  </div>
+</div>
+
+<div id="clearBox" class="overlay">
+  <div class="card">
+    <h3>Clear trolley?</h3>
+    <p>This removes everything in your trolley.</p>
+    <button class="btn blue" onclick="doClear()">Yes, clear it</button>
+    <button class="btn plain" onclick="document.getElementById('clearBox').style.display='none'">Keep it</button>
+  </div>
+</div>
 
 <script>
-var locations={"Barberton":{"Usave":{place:"Stimela Mall, Barberton",km:"1.2 km",special:true},"Spar":{place:"Barberton Centre",km:"2.0 km",special:true},"Boxer":{place:"Barberton Main Road",km:"2.4 km",special:false},"Shoprite":{place:"Barberton Plaza",km:"3.1 km",special:true}}};
-var products=[
-{cat:"Drinks",sub:"Soft drinks",name:"Coca-Cola Zero Sugar 2L",price:17.99,special:true,note:"2 for R30",dealQty:2,dealPrice:30},
-{cat:"Drinks",sub:"Soft drinks",name:"Coca-Cola Original 2L",price:17.99,special:false},
-{cat:"Drinks",sub:"Energy drinks",name:"Score Energy 500ml",price:9.99,special:false},
-{cat:"Drinks",sub:"Energy drinks",name:"Red Bull 250ml",price:24.99,special:true,note:"Special"},
-{cat:"Food",sub:"Bread",name:"Sasko White Bread 700g",price:21.99,special:false},
-{cat:"Food",sub:"Bread",name:"Sunbake Brown Bread 700g",price:20.99,special:true,note:"Special"},
-{cat:"Food",sub:"Eggs",name:"Large Eggs 18",price:44.99,special:true,note:"Special"},
-{cat:"Food",sub:"Eggs",name:"Small Eggs 18",price:39.99,special:false}
-];
-var limit=null,chosenShop=null,chosenLocation=null,activeCat="All",activeSub="All",specialsOnly=false,cart={},bagQuantity=0,bagPrice=1.40;
-function money(n){return "R"+n.toFixed(2)}
-function productLineTotal(p,q){if(p.dealQty&&p.dealPrice&&q>=p.dealQty)return Math.floor(q/p.dealQty)*p.dealPrice+(q%p.dealQty)*p.price;return p.price*q}
-function cartTotalValue(){var n=bagQuantity*bagPrice;Object.keys(cart).forEach(function(k){n+=productLineTotal(products[+k],cart[k])});return n}
-function cartItemCount(){var n=bagQuantity;Object.keys(cart).forEach(function(k){n+=cart[k]});return n}
+  // ---------- DEMO DATA (later this comes from Google Sheets) ----------
+  var BAG_PRICE = 1.40;   // demo price, later set by each shop owner
+  var locations = {
+    "Barberton": {
+      "Usave":    { place:"Stimela Mall, Barberton", km:"1.2 km", special:true },
+      "Spar":     { place:"Barberton Centre", km:"2.0 km", special:true },
+      "Boxer":    { place:"Barberton Main Road", km:"2.4 km", special:false },
+      "Shoprite": { place:"Barberton Plaza", km:"3.1 km", special:true }
+    }
+  };
+  var products = [
+    { cat:"Drinks", sub:"Soft drinks", name:"Coca-Cola Zero Sugar 2L", price:17.99, special:true, note:"2 for R30" },
+    { cat:"Drinks", sub:"Soft drinks", name:"Coca-Cola Original 2L", price:17.99, special:false },
+    { cat:"Drinks", sub:"Energy drinks", name:"Score Energy 500ml", price:9.99, special:false },
+    { cat:"Drinks", sub:"Energy drinks", name:"Red Bull 250ml", price:24.99, special:true, note:"Special" },
+    { cat:"Food", sub:"Bread", name:"Sasko White Bread 700g", price:21.99, special:false },
+    { cat:"Food", sub:"Bread", name:"Sunbake Brown Bread 700g", price:20.99, special:true, note:"Special" },
+    { cat:"Food", sub:"Eggs", name:"Large Eggs 18", price:44.99, special:true, note:"Special" },
+    { cat:"Food", sub:"Eggs", name:"Small Eggs 18", price:39.99, special:false }
+  ];
 
-/* Splash animation */
-var trolleyBox=document.getElementById("trolley"),splashText=document.getElementById("splashText"),screenWidth=window.innerWidth;
-trolleyBox.style.transition="transform 1.5s ease-out";
-setTimeout(function(){trolleyBox.style.transform="translateX("+(screenWidth/2-60)+"px)"},100);
-setTimeout(function(){trolleyBox.classList.remove("spinning")},1600);
-setTimeout(function(){splashText.style.opacity=1},1700);
-setTimeout(function(){trolleyBox.classList.add("spinning");trolleyBox.style.transition="transform 1.2s ease-in";trolleyBox.style.transform="translateX("+(screenWidth+200)+"px)"},3300);
-setTimeout(function(){document.getElementById("splash").style.opacity=0;document.getElementById("home").style.display="block"},4600);
-setTimeout(function(){document.getElementById("splash").style.display="none"},5200);
+  var limit = null, chosenShop = null, chosenLocation = null;
+  var activeCat = "All", activeSub = "All", specialsOnly = false;
+  var qty = [];        // quantity per product index
+  var bagQty = 0;
+  products.forEach(function(){ qty.push(0); });
 
-/* Pickers */
-var locSelect=document.getElementById("location"),shopSelect=document.getElementById("shop");
-Object.keys(locations).forEach(function(l){var o=document.createElement("option");o.value=l;o.textContent=l;locSelect.appendChild(o)});
-locSelect.onchange=function(){shopSelect.innerHTML='<option value="">Select shop</option>';chosenLocation=locSelect.value||null;if(chosenLocation){Object.keys(locations[chosenLocation]).forEach(function(s){var o=document.createElement("option");o.value=s;o.textContent=s;shopSelect.appendChild(o)});shopSelect.disabled=false;openSpecials()}else{shopSelect.disabled=true;closeSpecials()}};
-shopSelect.onchange=function(){if(shopSelect.value)startShop(shopSelect.value,true)};
+  // ---------- SPLASH ----------
+  var trolleyBox = document.getElementById('trolley');
+  var text = document.getElementById('splashText');
+  var w = window.innerWidth;
+  var centre = (w / 2) - 60;
+  trolleyBox.style.transition = 'transform 1.5s ease-out';
+  setTimeout(function(){ trolleyBox.style.transform = 'translateX(' + centre + 'px)'; }, 100);
+  setTimeout(function(){ trolleyBox.classList.remove('spinning'); }, 1600);
+  setTimeout(function(){ text.style.opacity = 1; }, 1700);
+  setTimeout(function(){
+    trolleyBox.classList.add('spinning');
+    trolleyBox.style.transition = 'transform 1.2s ease-in';
+    trolleyBox.style.transform = 'translateX(' + (w + 200) + 'px)';
+  }, 3300);
+  setTimeout(function(){
+    document.getElementById('splash').style.opacity = 0;
+    document.getElementById('home').style.display = 'block';
+  }, 4600);
+  setTimeout(function(){ document.getElementById('splash').style.display = 'none'; }, 5100);
 
-/* Specials */
-function openSpecials(){var list=document.getElementById("specList");list.innerHTML="";document.getElementById("specTitle").textContent="Specials in "+chosenLocation+" this month";var shops=locations[chosenLocation];Object.keys(shops).forEach(function(s){if(!shops[s].special)return;var d=document.createElement("div");d.className="shopCard";d.innerHTML='<div class="shopPhoto">Shop photo</div><div class="shopInfo"><b>'+s+'</b><div>'+shops[s].place+'</div><div>'+shops[s].km+'</div></div><span class="badge">Special</span>';d.onclick=function(){shopSelect.value=s;closeSpecials();startShop(s,true)};list.appendChild(d)});document.getElementById("specialsScreen").style.display="block"}
-function closeSpecials(){document.getElementById("specialsScreen").style.display="none"}
+  // ---------- PICKERS ----------
+  var locSelect = document.getElementById('location');
+  var shopSelect = document.getElementById('shop');
+  Object.keys(locations).forEach(function(l){
+    var o = document.createElement('option'); o.value = l; o.textContent = l; locSelect.appendChild(o);
+  });
+  locSelect.onchange = function(){
+    shopSelect.innerHTML = '<option value="">Select shop</option>';
+    chosenLocation = locSelect.value || null;
+    if (chosenLocation) {
+      Object.keys(locations[chosenLocation]).forEach(function(s){
+        var o = document.createElement('option'); o.value = s; o.textContent = s; shopSelect.appendChild(o);
+      });
+      shopSelect.disabled = false;
+      openSpecials();
+    } else { shopSelect.disabled = true; }
+  };
+  shopSelect.onchange = function(){ if (shopSelect.value) { startShop(shopSelect.value, true); } };
 
-/* Shop view and navigation */
-function startShop(s,askLimit){chosenShop=s;cart={};bagQuantity=0;specialsOnly=false;activeCat="All";activeSub="All";document.getElementById("specialsToggle").classList.remove("on");document.getElementById("pickers").style.display="none";document.getElementById("topTitle").style.display="none";document.getElementById("shopHeader").style.display="flex";document.getElementById("shopName").textContent=s;document.getElementById("shopView").style.display="block";document.getElementById("bar").style.display="block";document.getElementById("search").value="";updateBar();render();if(askLimit)openLimit()}
-function askBack(){if(cartItemCount()>0)document.getElementById("backBox").style.display="flex";else goBack()}
-function closeBackBox(){document.getElementById("backBox").style.display="none"}
-function goBack(){closeBackBox();closeCart();chosenShop=null;cart={};bagQuantity=0;limit=null;specialsOnly=false;document.getElementById("shopHeader").style.display="none";document.getElementById("shopView").style.display="none";document.getElementById("bar").style.display="none";document.getElementById("pickers").style.display="block";document.getElementById("topTitle").style.display="block";locSelect.value="";shopSelect.innerHTML='<option value="">Select shop</option>';shopSelect.disabled=true;document.getElementById("search").value="";document.getElementById("limitInput").value="";closeSpecials()}
+  // ---------- SPECIALS SCREEN ----------
+  function openSpecials(){
+    var list = document.getElementById('specList');
+    list.innerHTML = '';
+    document.getElementById('specTitle').textContent = 'Specials in ' + chosenLocation + ' this month';
+    var shops = locations[chosenLocation];
+    Object.keys(shops).forEach(function(s){
+      if (!shops[s].special) return;
+      var d = document.createElement('div'); d.className = 'shopCard';
+      d.innerHTML = '<div class="shopPhoto">Shop photo</div><div class="shopInfo"><b>' + s + '</b><div>' + shops[s].place + '</div><div>' + shops[s].km + '</div></div><span class="badge">Special</span>';
+      d.onclick = function(){ shopSelect.value = s; closeSpecials(); startShop(s, true); };
+      list.appendChild(d);
+    });
+    document.getElementById('specialsScreen').style.display = 'block';
+  }
+  function closeSpecials(){ document.getElementById('specialsScreen').style.display = 'none'; }
 
-/* Budget */
-function openLimit(){document.getElementById("limitInput").value=limit===null?"":limit;document.getElementById("limitBox").style.display="flex"}
-function openLimitFromCart(){closeCart();openLimit()}
-function setLimit(){var raw=document.getElementById("limitInput").value,v=parseFloat(raw);if(raw.trim()===""||!isFinite(v)||v<=0){alert("Enter a budget greater than R0, or choose Ignore.");return}limit=v;document.getElementById("limitBox").style.display="none";updateBar();renderCart()}
-function ignoreLimit(){limit=null;document.getElementById("limitBox").style.display="none";updateBar();renderCart()}
-function updateBar(){var total=cartTotalValue(),fill=document.getElementById("limitFill"),warn=document.getElementById("warn");document.getElementById("totalText").textContent="Total: "+money(total);document.getElementById("trolleyBtn").textContent="Trolley ("+cartItemCount()+")";document.getElementById("setLimitBtn").textContent=limit!==null?"Change limit":"Set limit";if(limit!==null){var left=limit-total;document.getElementById("limitText").textContent="Limit "+money(limit)+" | Left "+money(Math.max(0,left));document.getElementById("limitTrack").style.display="block";fill.style.width=Math.min(100,total/limit*100)+"%";fill.className=total>limit?"over":"";if(total>limit){warn.style.display="block";warn.textContent="Over your limit by "+money(total-limit)}else if(total>=limit*.9){warn.style.display="block";warn.textContent="You are almost at your limit"}else warn.style.display="none"}else{document.getElementById("limitText").textContent="No limit";document.getElementById("limitTrack").style.display="none";warn.style.display="none"}}
+  // ---------- START SHOP ----------
+  function startShop(s, askLimit){
+    chosenShop = s; specialsOnly = false;
+    resetTrolley();
+    activeCat = "All"; activeSub = "All";
+    document.getElementById('specialsToggle').classList.remove('on');
+    document.getElementById('pickers').style.display = 'none';
+    document.getElementById('topTitle').style.display = 'none';
+    document.getElementById('shopHeader').style.display = 'flex';
+    document.getElementById('shopName').textContent = s;
+    document.getElementById('shopView').style.display = 'block';
+    document.getElementById('bar').style.display = 'block';
+    updateBars();
+    render();
+    if (askLimit) { document.getElementById('limitBox').style.display = 'flex'; }
+  }
+  function resetTrolley(){ for (var i = 0; i < qty.length; i++) qty[i] = 0; bagQty = 0; }
 
-/* Product list */
-function unique(a){return a.filter(function(v,i){return a.indexOf(v)===i})}
-function render(){var q=document.getElementById("search").value.toLowerCase().trim(),cats=["All"].concat(unique(products.map(function(p){return p.cat}))),catBox=document.getElementById("cats");catBox.innerHTML="";cats.forEach(function(c){var d=document.createElement("div");d.className="chip"+(c===activeCat?" active":"");d.textContent=c;d.onclick=function(){activeCat=c;activeSub="All";render()};catBox.appendChild(d)});var subBox=document.getElementById("subs");subBox.innerHTML="";if(activeCat!=="All"){var subs=["All"].concat(unique(products.filter(function(p){return p.cat===activeCat}).map(function(p){return p.sub})));subs.forEach(function(s){var d=document.createElement("div");d.className="chip"+(s===activeSub?" active":"");d.textContent=s;d.onclick=function(){activeSub=s;render()};
+  // ---------- BACK TO FIRST SCREEN ----------
+  function askBack(){
+    if (itemsTotal() + bagQty * BAG_PRICE > 0) { document.getElementById('backBox').style.display = 'flex'; }
+    else { goBack(); }
+  }
+  function goBack(){
+    document.getElementById('backBox').style.display = 'none';
+    chosenShop = null; limit = null; specialsOnly = false; resetTrolley();
+    document.getElementById('trolleyScreen').style.display = 'none';
+    document.getElementById('shopHeader').style.display = 'none';
+    document.getElementById('shopView').style.display = 'none';
+    document.getElementById('bar').style.display = 'none';
+    document.getElementById('pickers').style.display = 'block';
+    document.getElementById('topTitle').style.display = 'block';
+    locSelect.value = '';
+    shopSele
