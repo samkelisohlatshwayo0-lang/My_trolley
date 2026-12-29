@@ -18,16 +18,21 @@
   #splash {
     position: fixed; inset: 0; background: var(--bg);
     display: flex; flex-direction: column; align-items: center; justify-content: center;
-    overflow: hidden; z-index: 50; transition: opacity .5s;
+    overflow: hidden; z-index: 50; transition: opacity .5s ease;
   }
-  #trolley { position: absolute; top: 32%; left: 0; width: 120px; height: 100px; transform: translateX(-200px); }
+  #trolley { position: absolute; top: 32%; left: 0; width: 120px; height: 100px; transform: translateX(-200px); transition: transform 1.5s ease-in-out; }
+  #trolley.drive-in { transform: translateX(calc(50vw - 60px)); }
   #trolley svg { width: 120px; height: 100px; overflow: visible; }
   .wheel { transform-box: fill-box; transform-origin: center; }
   .spinning .wheel { animation: spin .6s linear infinite; }
   @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-  #splashText { margin-top: 140px; text-align: center; opacity: 0; transition: opacity 1s; }
+  #splashText { margin-top: 140px; text-align: center; opacity: 0; transition: opacity 1s ease; }
+  #splashText.show { opacity: 1; }
   #splashText h1 { font-size: 34px; }
   #splashText p { color: var(--grey); margin-top: 8px; }
+  
+  /* MAIN CONTENT */
+  #main { padding: 20px; }
 </style>
 </head>
 <body>
@@ -44,6 +49,31 @@
   </div>
   <div id="splashText"><h1>My Trolley</h1><p>Shop smarter, spend less</p></div>
 </div>
+
+<div id="main">
+  <h1>Welcome to My Trolley</h1>
+</div>
+
+<script>
+  window.addEventListener('DOMContentLoaded', () => {
+    const trolley = document.getElementById('trolley');
+    const text = document.getElementById('splashText');
+    const splash = document.getElementById('splash');
+
+    setTimeout(() => {
+      trolley.classList.add('drive-in');
+    }, 100);
+
+    setTimeout(() => {
+      text.classList.add('show');
+    }, 600);
+
+    setTimeout(() => {
+      splash.style.opacity = '0';
+      setTimeout(() => splash.style.display = 'none', 500);
+    }, 2600);
+  });
+</script>
 
 </body>
 </html>
