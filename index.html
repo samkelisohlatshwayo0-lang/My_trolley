@@ -12,7 +12,7 @@
     --grey: #aeb4bd;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
-  body { background: var(--bg); color: var(--white); min-height: 100vh; }
+  body { background: var(--bg); color: var(--white); min-height: 100vh; display: flex; flex-direction: column; }
 
   /* SPLASH */
   #splash {
@@ -20,8 +20,13 @@
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     overflow: hidden; z-index: 50; transition: opacity .5s ease;
   }
-  #trolley { position: absolute; top: 32%; left: 0; width: 120px; height: 100px; transform: translateX(-200px); transition: transform 1.5s ease-in-out; }
+  #trolley { 
+    position: absolute; top: 32%; left: 0; width: 120px; height: 100px; 
+    transform: translateX(-200px); 
+    transition: transform 1.5s ease-in-out, opacity 1s ease-in; 
+  }
   #trolley.drive-in { transform: translateX(calc(50vw - 60px)); }
+  #trolley.fade-out { transform: translateX(100vw); opacity: 0; }
   #trolley svg { width: 120px; height: 100px; overflow: visible; }
   .wheel { transform-box: fill-box; transform-origin: center; }
   .spinning .wheel { animation: spin .6s linear infinite; }
@@ -32,7 +37,14 @@
   #splashText p { color: var(--grey); margin-top: 8px; }
   
   /* MAIN CONTENT */
-  #main { padding: 20px; }
+  #main { padding: 20px; flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+  .screen { display: none; width: 100%; max-width: 400px; flex-direction: column; gap: 20px; }
+  .screen.active { display: flex; }
+  h2 { font-size: 24px; margin-bottom: 10px; }
+  select, button { width: 100%; padding: 15px; border-radius: 8px; border: none; font-size: 16px; font-weight: bold; }
+  select { background: #3c414c; color: var(--white); }
+  button { background: var(--blue); color: var(--white); cursor: pointer; margin-top: 10px; }
+  button:disabled { background: #555; cursor: not-allowed; }
 </style>
 </head>
 <body>
@@ -47,31 +59,98 @@
       <g class="wheel"><circle cx="90" cy="82" r="11" fill="#1f5eff"/><circle cx="90" cy="82" r="4" fill="#2b2f36"/><line x1="90" y1="71" x2="90" y2="93" stroke="#2b2f36" stroke-width="3"/></g>
     </svg>
   </div>
-  <div id="splashText"><h1>My Trolley</h1><p>Shop smarter, spend less</p></div>
+  <div id="splashText"><h1>Welcome to My Trolley</h1><p>Shop smarter, spend less</p></div>
 </div>
 
 <div id="main">
-  <h1>Welcome to My Trolley</h1>
+  <!-- Location Screen -->
+  <div id="locationScreen" class="screen active">
+    <h2>Pick a Location</h2>
+    <select id="locationSelect">
+      <option value="" disabled selected>Select your location...</option>
+      <option value="jhb">Johannesburg</option>
+      <option value="cpt">Cape Town</option>
+      <option value="dbn">Durban</option>
+    </select>
+    <button id="nextToShop" disabled>Continue</button>
+  </div>
+
+  <!-- Shop Screen -->
+  <div id="shopScreen" class="screen">
+    <h2>Pick a Shop</h2>
+    <select id="shopSelect">
+      <option value="" disabled selected>Select a shop...</option>
+    </select>
+    <button id="confirmShop" disabled>Start Shopping</button>
+  </div>
 </div>
 
 <script>
+  // Data for shops per location
+  const shopsByLocation = {
+    jhb: ['Checkers Sandton', 'Pick n Pay Rosebank', 'Woolies Hyde Park'],
+    cpt: ['Checkers Sea Point', 'Pick n Pay V&A', 'Woolies Constantia'],
+    dbn: ['Checkers Gateway', 'Pick n Pay Umhlanga', 'Woolies La Lucia']
+  };
+
   window.addEventListener('DOMContentLoaded', () => {
     const trolley = document.getElementById('trolley');
     const text = document.getElementById('splashText');
     const splash = document.getElementById('splash');
 
+    // 1. Trollley drives in
     setTimeout(() => {
       trolley.classList.add('drive-in');
     }, 100);
 
+    // 2. Trolley fades out to the right, welcome text shows
     setTimeout(() => {
+      trolley.classList.remove('spinning');
+      trolley.classList.add('fade-out');
       text.classList.add('show');
-    }, 600);
+    }, 1500);
 
+    // 3. Remove splash screen after welcome completes
     setTimeout(() => {
       splash.style.opacity = '0';
       setTimeout(() => splash.style.display = 'none', 500);
-    }, 2600);
+    }, 3500);
+
+    // Logic for selectors
+    const locSelect = document.getElementById('locationSelect');
+    const shopSelect = document.getElementById('shopSelect');
+    const nextBtn = document.getElementById('nextToShop');
+    const confirmBtn = document.getElementById('confirmShop');
+
+    locSelect.addEventListener('change', () => {
+      nextBtn.disabled = !locSelect.value;
+    });
+
+    nextBtn.addEventListener('click', () => {
+      const location = locSelect.value;
+      const shops = shopsByLocation[location] || [];
+      
+      // Populate shops
+      shopSelect.innerHTML = '<option value="" disabled selected>Select a shop...</option>';
+      shops.forEach(shop => {
+        const opt = document.createElement('option');
+        opt.value = shop;
+        opt.textContent = shop;
+        shopSelect.appendChild(opt);
+      });
+
+      // Switch screen
+      document.getElementById('locationScreen').classList.remove('active');
+      document.getElementById('shopScreen').classList.add('active');
+    });
+
+    shopSelect.addEventListener('change', () => {
+      confirmBtn.disabled = !shopSelect.value;
+    });
+
+    confirmBtn.addEventListener('click', () => {
+      alert('Selected: ' + shopSelect.value);
+    });
   });
 </script>
 
