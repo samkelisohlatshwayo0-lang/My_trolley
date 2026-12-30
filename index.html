@@ -239,6 +239,15 @@
   <div id="compareBody"></div>
 </div>
 
+<!-- MISSING ITEMS POP-UP -->
+<div id="missBox" class="overlay">
+  <div class="card">
+    <h3 id="missTitle">Missing items</h3>
+    <div id="missList"></div>
+    <button class="btn blue" onclick="document.getElementById('missBox').style.display='none'">Close</button>
+  </div>
+</div>
+
 <!-- COMPARE TROLLEY SCREEN -->
 <div id="tcScreen" style="display:none;position:fixed;inset:0;background:var(--charcoal);z-index:48;overflow-y:auto;padding:14px;">
   <button class="rm" onclick="closeTrolleyCompare()">&larr; Back</button>
@@ -672,17 +681,18 @@
     if (itemsTotal() === 0) { alert('Add products to your trolley first'); return; }
     var shops = locations[chosenLocation];
     var rows = Object.keys(shops).map(function(s){
-      var total = bagQty * BAG_PRICE, missing = 0;
+      var total = bagQty * BAG_PRICE, missing = 0, missNames = [];
       products.forEach(function(p, i){
         if (qty[i] < 1) return;
-        if (p.sub === 'Energy drinks' && s === 'Boxer') { missing += 1; return; }   // demo: not stocked
+        if (p.sub === 'Energy drinks' && s === 'Boxer') { missing += 1; missNames.push(p.name); return; }   // demo: not stocked
         var price = p.price + (shopOffset[s] || 0) - (shopOffset[chosenShop] || 0);
         total += Math.round(price * 100) / 100 * qty[i];
       });
-      return { shop:s, total:total, missing:missing, km:shops[s].km, place:shops[s].place };
+      return { shop:s, total:total, missing:missing, missNames:missNames, km:shops[s].km, place:shops[s].place };
     });
     // shops that have everything come first, then cheapest
     rows.sort(function(a, b){ return (a.missing - b.missing) || (a.total - b.total); });
+    tcRows = rows;
     var h = '<div class="dName" style="margin-top:12px;">Compare trolley</div><div class="dLine">Area: ' + chosenLocation + '</div>';
     rows.forEach(function(r, n){
       var best = n === 0 && r.missing === 0;
@@ -690,7 +700,7 @@
       h += '<div class="cShop' + (best ? ' best' : '') + '">';
       h += '<div class="cTop"><span class="cName">' + r.shop + (best ? '<span class="badge">Cheapest</span>' : '') + '</span><span class="cPrice">' + money(r.total) + '</span></div>';
       h += '<div class="cLine">' + r.place + '  |  ' + r.km + '</div>';
-      if (r.missing > 0) h += '<div class="cLine"><b>' + r.missing + (r.missing === 1 ? ' item' : ' items') + ' missing</b></div>';
+      if (r.missing > 0) h += '<div class="cLine" style="cursor:pointer;text-decoration:underline;" onclick="showMissing(' + n + ')"><b>' + r.missing + (r.missing === 1 ? ' item' : ' items') + ' missing (tap to see)</b></div>';
       else if (save > 0.005) h += '<div class="cLine"><b>You save ' + money(save) + '</b></div>';
       if (r.shop === chosenShop) h += '<div class="cLine"><b>You are here</b></div>';
       else h += '<button class="cGo" onclick="goFromTrolley(\'' + r.shop + '\')">Go to this shop</button>';
@@ -698,6 +708,15 @@
     });
     document.getElementById('tcBody').innerHTML = h;
     document.getElementById('tcScreen').style.display = 'block';
+  }
+  var tcRows = [];
+  function showMissing(n){
+    var r = tcRows[n];
+    var h = '';
+    r.missNames.forEach(function(m){ h += '<p>' + m + '</p>'; });
+    document.getElementById('missList').innerHTML = h;
+    document.getElementById('missTitle').textContent = 'Not stocked at ' + r.shop;
+    document.getElementById('missBox').style.display = 'flex';
   }
   function closeTrolleyCompare(){ document.getElementById('tcScreen').style.display = 'none'; }
   function goFromTrolley(s){
