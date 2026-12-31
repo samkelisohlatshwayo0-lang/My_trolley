@@ -713,7 +713,7 @@
   function showMissing(n){
     var r = tcRows[n];
     var h = '';
-    r.missNames.forEach(function(m){ h += '<p>' + m + '</p>'; });
+    r.missNames.forEach(function(m){ h += '<div style="display:flex;align-items:center;gap:10px;text-align:left;margin:8px 0;"><div class="photo">Photo</div><div class="name">' + m + '</div></div>'; });
     document.getElementById('missList').innerHTML = h;
     document.getElementById('missTitle').textContent = 'Not stocked at ' + r.shop;
     document.getElementById('missBox').style.display = 'flex';
