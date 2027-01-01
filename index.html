@@ -549,7 +549,7 @@
       if (qty[i] < 1) return;
       any = true;
       var r = document.createElement('div'); r.className = 'tRow';
-      r.innerHTML = '<div class="info"><div class="name">' + p.name + '</div><div class="price">' + money(p.price) + ' each  =  ' + money(lineTotal(p, qty[i], p.price)) + (p.special && p.note && p.note.indexOf(' for R') > -1 ? '<span class="badge">' + p.note + '</span>' : '') + '</div></div>' +
+      r.innerHTML = (p.photo ? '<img class="photo" style="width:44px;height:44px;object-fit:cover;" src="' + p.photo + '" alt="Photo">' : '<div class="photo" style="width:44px;height:44px;">Photo</div>') + '<div class="info"><div class="name">' + p.name + '</div><div class="price">' + money(p.price) + ' each  =  ' + money(lineTotal(p, qty[i], p.price)) + (p.special && p.note && p.note.indexOf(' for R') > -1 ? '<span class="badge">' + p.note + '</span>' : '') + '</div></div>' +
         '<div class="qty"><button onclick="changeQty(' + i + ',-1)">-</button><span>' + qty[i] + '</span><button onclick="changeQty(' + i + ',1)">+</button></div>' +
         '<button class="rm" onclick="removeItem(' + i + ')">Remove</button>';
       box.appendChild(r);
@@ -816,7 +816,7 @@
     allProducts.forEach(function(a){
       var x = items[a.product_id];
       if (!x) return;
-      products.push({ id: a.product_id, name: a.name, cat: a.category || 'Other', sub: a.sub_category || 'Other',
+      products.push({ id: a.product_id, name: a.name, photo: a.product_photo_url || a.image_url, cat: a.category || 'Other', sub: a.sub_category || 'Other',
         price: x.price, special: x.special, note: x.note, dealQty: x.dealQty, dealPrice: x.dealPrice, updated: x.updated });
       productInfo[a.name] = { brand: a.brand, size: (a.name.match(/\d+(\.\d+)?\s?(kg|g|ml|L)\b/i) || [''])[0], desc: '' };
       qty.push(0);
