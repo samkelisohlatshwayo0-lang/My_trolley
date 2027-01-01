@@ -368,13 +368,19 @@
     Object.keys(shops).forEach(function(s){
       if (!shops[s].special) return;
       var d = document.createElement('div'); d.className = 'shopCard';
-      d.innerHTML = '<div class="shopPhoto">Shop photo</div><div class="shopInfo"><b>' + s + '</b><div>' + shops[s].place + '</div><div>' + shops[s].km + '</div></div><span class="badge">Special</span>';
+      d.innerHTML = pic(shops[s].photo, 'shopPhoto', 'Shop photo', 'object-fit:cover;') + '<div class="shopInfo"><b>' + s + '</b><div>' + shops[s].place + '</div><div>' + shops[s].km + '</div></div><span class="badge">Special</span>';
       d.onclick = function(){ shopSelect.value = s; closeSpecials(); startShop(s, true); };
       list.appendChild(d);
     });
     document.getElementById('specialsScreen').style.display = 'block';
   }
   function closeSpecials(){ document.getElementById('specialsScreen').style.display = 'none'; }
+
+  // ---------- PICTURES ----------
+  function pic(src, cls, label, style){
+    var s = style ? ' style="' + style + '"' : '';
+    return src ? '<img class="' + cls + '"' + s + ' src="' + src + '" alt="' + label + '">' : '<div class="' + cls + '"' + s + '>' + label + '</div>';
+  }
 
   // ---------- START SHOP ----------
   function startShop(s, askLimit){
@@ -525,7 +531,7 @@
       if (specialsOnly && !p.special) return;
       if (q && p.name.toLowerCase().indexOf(q) === -1) return;
       var r = document.createElement('div'); r.className = 'row';
-      r.innerHTML = '<div class="photo">Photo</div>' +
+      r.innerHTML = pic(p.photo, 'photo', 'Photo', 'object-fit:cover;') +
         '<div class="info"><div class="name" style="cursor:pointer;text-decoration:underline;" onclick="openDetail(' + i + ')">' + p.name + '</div>' +
         '<div class="price">' + money(p.price) + (p.special ? '<span class="badge">' + (p.note || 'Special') + '</span>' : '') + '</div>' +
         (qty[i] > 0 ? '<div class="inTrolley">' + qty[i] + ' in trolley</div>' : '') + '</div>' +
@@ -629,7 +635,7 @@
   function renderDetail(added){
     var p = products[detIndex];
     var d = productInfo[p.name] || {};
-    var h = '<div class="dPhoto">Product photo</div>';
+    var h = pic(p.photo, 'dPhoto', 'Product photo', 'width:100%;object-fit:contain;');
     h += '<div class="dName">' + p.name + '</div>';
     h += '<div class="dLine">Brand: ' + (d.brand || 'None') + '</div>';
     h += '<div class="dLine">Size: ' + (d.size || '') + '</div>';
@@ -720,7 +726,7 @@
   function showMissing(n){
     var r = tcRows[n];
     var h = '';
-    r.missNames.forEach(function(m){ h += '<div style="display:flex;align-items:center;gap:10px;text-align:left;margin:8px 0;"><div class="photo">Photo</div><div class="name">' + m + '</div></div>'; });
+    r.missNames.forEach(function(m){ h += '<div style="display:flex;align-items:center;gap:10px;text-align:left;margin:8px 0;">' + pic((allProducts.filter(function(a){ return a.name === m; }).map(function(a){ return a.product_photo_url || a.image_url; })[0]), 'photo', 'Photo', 'object-fit:cover;') + '<div class="name">' + m + '</div></div>'; });
     document.getElementById('missList').innerHTML = h;
     document.getElementById('missTitle').textContent = 'Not stocked at ' + r.shop;
     document.getElementById('missBox').style.display = 'flex';
@@ -788,7 +794,7 @@
         locations[s.location][s.shop_name] = {
           id: s.shop_id, place: s.location,
           km: s.distance_km ? s.distance_km + ' km' : '',
-          bag: num(s.plasticbag_price),
+          bag: num(s.plasticbag_price), photo: s.shop_photo_url,
           special: Object.keys(items).some(function(k){ return items[k].special; })
         };
       });
@@ -834,7 +840,7 @@
       if (x) rows.push({ shop: s, x: x, km: shops[s].km, place: shops[s].place });
     });
     rows.sort(function(a, b){ return a.x.price - b.x.price; });
-    var h = '<div class="dPhoto" style="height:110px;">Product photo</div><div class="dName">' + p.name + '</div><div class="dLine">Area: ' + chosenLocation + '</div>';
+    var h = pic(p.photo, 'dPhoto', 'Product photo', 'width:100%;height:110px;object-fit:contain;') + '<div class="dName">' + p.name + '</div><div class="dLine">Area: ' + chosenLocation + '</div>';
     rows.forEach(function(r, n){
       h += '<div class="cShop' + (n === 0 ? ' best' : '') + '">';
       h += '<div class="cTop"><span class="cName">' + r.shop + (n === 0 ? '<span class="badge">Cheapest</span>' : '') + '</span><span class="cPrice">' + money(r.x.price) + '</span></div>';
