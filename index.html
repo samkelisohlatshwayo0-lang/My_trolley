@@ -762,8 +762,22 @@
       var o = {}; head.forEach(function(h, i){ o[h] = (r[i] || '').trim(); }); return o;
     });
   }
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  var usedSaved = false;
   function getTab(name){
-    return fetch(SHEET + name).then(function(r){ if (!r.ok) throw new Error(name); return r.text(); }).then(parseCSV);
+    return fetch(SHEET + name).then(function(r){ if (!r.ok) throw new Error(name); return r.text(); })
+      .then(function(t){
+        try { localStorage.setItem('mt_' + name, t); localStorage.setItem('mt_date', new Date().toLocaleDateString('en-ZA')); } catch (e) {}
+        return t;
+      })
+      .catch(function(err){
+        var saved = null;
+        try { saved = localStorage.getItem('mt_' + name); } catch (e) {}
+        if (!saved) throw err;
+        usedSaved = true;
+        return saved;
+      })
+      .then(parseCSV);
   }
   function num(v){ return parseFloat(String(v).replace('R','').replace(',','.')); }
 
@@ -802,7 +816,7 @@
       Object.keys(locations).forEach(function(l){
         var o = document.createElement('option'); o.value = l; o.textContent = l; locSelect.appendChild(o);
       });
-      msg.textContent = 'Select a location and a shop';
+      msg.textContent = usedSaved ? 'No signal. Showing saved prices from ' + (localStorage.getItem('mt_date') || 'before') + '. Select a location and a shop' : 'Select a location and a shop';
     }).catch(function(){
       locSelect.innerHTML = '<option value="">Select location</option>';
       msg.textContent = 'Could not load prices. Check your data and refresh.';
