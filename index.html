@@ -416,9 +416,16 @@
   }
 
   // ---------- MONEY ----------
+  // price for n of one product, counting deals written like "2 for R30"
+  function lineTotal(p, n, unit){
+    var m = p.special && p.note ? p.note.match(/(\d+) for R(\d+(\.\d+)?)/) : null;
+    if (!m) return unit * n;
+    var size = parseInt(m[1], 10);
+    return Math.floor(n / size) * parseFloat(m[2]) + (n % size) * unit;
+  }
   function itemsTotal(){
     var t = 0;
-    for (var i = 0; i < products.length; i++) t += products[i].price * qty[i];
+    for (var i = 0; i < products.length; i++) t += lineTotal(products[i], qty[i], products[i].price);
     return t;
   }
   function grandTotal(){ return itemsTotal() + bagQty * BAG_PRICE; }
@@ -542,7 +549,7 @@
       if (qty[i] < 1) return;
       any = true;
       var r = document.createElement('div'); r.className = 'tRow';
-      r.innerHTML = '<div class="info"><div class="name">' + p.name + '</div><div class="price">' + money(p.price) + ' each  =  ' + money(p.price * qty[i]) + '</div></div>' +
+      r.innerHTML = '<div class="info"><div class="name">' + p.name + '</div><div class="price">' + money(p.price) + ' each  =  ' + money(lineTotal(p, qty[i], p.price)) + (p.special && p.note && p.note.indexOf(' for R') > -1 ? '<span class="badge">' + p.note + '</span>' : '') + '</div></div>' +
         '<div class="qty"><button onclick="changeQty(' + i + ',-1)">-</button><span>' + qty[i] + '</span><button onclick="changeQty(' + i + ',1)">+</button></div>' +
         '<button class="rm" onclick="removeItem(' + i + ')">Remove</button>';
       box.appendChild(r);
@@ -560,7 +567,7 @@
   // ---------- SHARE LIST ----------
   function listText(){
     var t = 'My Trolley at ' + chosenShop + '\n';
-    products.forEach(function(p, i){ if (qty[i] > 0) t += qty[i] + ' x ' + p.name + '  ' + money(p.price * qty[i]) + '\n'; });
+    products.forEach(function(p, i){ if (qty[i] > 0) t += qty[i] + ' x ' + p.name + '  ' + money(lineTotal(p, qty[i], p.price)) + '\n'; });
     if (bagQty > 0) t += bagQty + ' x Plastic bag  ' + money(bagQty * BAG_PRICE) + '\n';
     t += 'Total ' + money(grandTotal()) + '\nCash to pay ' + money(cashTotal());
     return t;
@@ -578,7 +585,7 @@
     var when = d.toLocaleDateString() + ' ' + d.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
     var html = '<h3>My Trolley</h3><div class="c">' + chosenShop + ', ' + chosenLocation + '</div><div class="c">' + when + '</div><hr>';
     products.forEach(function(p, i){
-      if (qty[i] > 0) html += '<div class="sLine"><span>' + qty[i] + ' x ' + p.name + '</span><span>' + money(p.price * qty[i]) + '</span></div>';
+      if (qty[i] > 0) html += '<div class="sLine"><span>' + qty[i] + ' x ' + p.name + '</span><span>' + money(lineTotal(p, qty[i], p.price)) + '</span></div>';
     });
     if (bagQty > 0) html += '<div class="sLine"><span>' + bagQty + ' x Plastic bag</span><span>' + money(bagQty * BAG_PRICE) + '</span></div>';
     html += '<hr><div class="sLine big"><span>TOTAL</span><span>' + money(grandTotal()) + '</span></div>';
@@ -686,7 +693,7 @@
         if (qty[i] < 1) return;
         if (p.sub === 'Energy drinks' && s === 'Boxer') { missing += 1; missNames.push(p.name); return; }   // demo: not stocked
         var price = p.price + (shopOffset[s] || 0) - (shopOffset[chosenShop] || 0);
-        total += Math.round(price * 100) / 100 * qty[i];
+        total += lineTotal(p, qty[i], Math.round(price * 100) / 100);
       });
       return { shop:s, total:total, missing:missing, missNames:missNames, km:shops[s].km, place:shops[s].place };
     });
