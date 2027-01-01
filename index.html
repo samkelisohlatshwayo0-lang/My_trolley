@@ -179,7 +179,7 @@
 <div id="specialsScreen">
   <div class="specTop"><h3 id="specTitle">Specials this month</h3><button id="closeSpecials" onclick="closeSpecials()">Close</button></div>
   <div id="specList"></div>
-  <p style="color:#aeb4bd;font-size:12px;margin-top:14px;">Prices updated 28 December</p>
+  <p style="color:#aeb4bd;font-size:12px;margin-top:14px;">Prices from My Trolley</p>
 </div>
 
 <!-- SLIM BAR on the shop screen -->
@@ -637,7 +637,7 @@
     h += '<div class="dLine">' + p.cat + ' &gt; ' + p.sub + '</div>';
     h += '<div class="dPrice">' + money(p.price) + (p.special ? '<span class="badge">' + (p.note || 'Special') + '</span>' : '') + '</div>';
     h += '<div class="dLine">' + chosenShop + ', ' + chosenLocation + '</div>';
-    h += '<div class="dNote">Price updated 28 December</div>';
+    h += '<div class="dNote">Price updated ' + (p.updated || '') + '</div>';
     h += '<div class="dNote">Confirmed by shoppers</div>';
     h += '<div class="qty" style="justify-content:center;margin:14px 0 6px;"><button onclick="changeDet(-1)">-</button><span>' + detQty + '</span><button onclick="changeDet(1)">+</button></div>';
     if (added) h += '<div class="dNote" style="text-align:center;">' + added + '</div>';
@@ -730,6 +730,157 @@
     goToShop(s);
     if (chosenShop === s) { closeTrolleyCompare(); document.getElementById('trolleyScreen').style.display = 'none'; }
   }
+</script>
+<script>
+  // ---------- GOOGLE SHEET ----------
+  var SHEET = 'https://docs.google.com/spreadsheets/d/1Xq3HRJ-1zr0Cc8VRpxYtuthZ74XQuZrejNGSkf4CwHQ/gviz/tq?tqx=out:csv&headers=1&sheet=';
+  var allProducts = [], priceMap = {};
+
+  function parseCSV(t){
+    var rows = [], row = [], v = '', q = false;
+    for (var i = 0; i < t.length; i++) {
+      var c = t[i];
+      if (q) {
+        if (c === '"' && t[i+1] === '"') { v += '"'; i++; }
+        else if (c === '"') q = false;
+        else v += c;
+      }
+      else if (c === '"') q = true;
+      else if (c === ',') { row.push(v); v = ''; }
+      else if (c === '\n') { row.push(v); rows.push(row); row = []; v = ''; }
+      else if (c !== '\r') v += c;
+    }
+    if (v || row.length) { row.push(v); rows.push(row); }
+    var head = rows.shift().map(function(h){ return h.trim(); });
+    return rows.map(function(r){
+      var o = {}; head.forEach(function(h, i){ o[h] = (r[i] || '').trim(); }); return o;
+    });
+  }
+  function getTab(name){
+    return fetch(SHEET + name).then(function(r){ if (!r.ok) throw new Error(name); return r.text(); }).then(parseCSV);
+  }
+  function num(v){ return parseFloat(String(v).replace('R','').replace(',','.')); }
+
+  function loadSheet(){
+    var msg = document.getElementById('empty');
+    msg.textContent = 'Loading prices...';
+    Promise.all([getTab('products'), getTab('shops'), getTab('prices')]).then(function(d){
+      allProducts = d[0].filter(function(p){ return p.product_id && p.name; });
+      d[2].forEach(function(r){
+        var price = num(r.price);
+        if (!r.shop_id || !r.product_id || isNaN(price)) return;
+        var badge = (r.promo_badge || '').toLowerCase() === 'none' ? '' : r.promo_badge;
+        var dq = parseInt(r.deal_qty, 10), dp = num(r.deal_price);
+        var deal = dq > 1 && dp > 0;
+        if (!priceMap[r.shop_id]) priceMap[r.shop_id] = {};
+        priceMap[r.shop_id][r.product_id] = {
+          price: price, special: !!(badge || deal),
+          note: deal ? dq + ' for R' + dp : badge,
+          dealQty: deal ? dq : 0, dealPrice: deal ? dp : 0,
+          updated: (r.timestamp || '').slice(0, 10)
+        };
+      });
+      Object.keys(locations).forEach(function(k){ delete locations[k]; });
+      d[1].forEach(function(s){
+        if (!s.shop_id || !s.shop_name || !s.location) return;
+        var items = priceMap[s.shop_id] || {};
+        if (!locations[s.location]) locations[s.location] = {};
+        locations[s.location][s.shop_name] = {
+          id: s.shop_id, place: s.location,
+          km: s.distance_km ? s.distance_km + ' km' : '',
+          bag: num(s.plasticbag_price),
+          special: Object.keys(items).some(function(k){ return items[k].special; })
+        };
+      });
+      locSelect.innerHTML = '<option value="">Select location</option>';
+      Object.keys(locations).forEach(function(l){
+        var o = document.createElement('option'); o.value = l; o.textContent = l; locSelect.appendChild(o);
+      });
+      msg.textContent = 'Select a location and a shop';
+    }).catch(function(){
+      locSelect.innerHTML = '<option value="">Select location</option>';
+      msg.textContent = 'Could not load prices. Check your data and refresh.';
+    });
+  }
+
+  window.lineTotal = function(p, n, unit){
+    if (!p.dealQty) return unit * n;
+    return Math.floor(n / p.dealQty) * p.dealPrice + (n % p.dealQty) * unit;
+  };
+
+  var baseStartShop = window.startShop;
+  window.startShop = function(s, askLimit){
+    var shop = locations[chosenLocation][s];
+    var items = priceMap[shop.id] || {};
+    products.length = 0; qty.length = 0;
+    allProducts.forEach(function(a){
+      var x = items[a.product_id];
+      if (!x) return;
+      products.push({ id: a.product_id, name: a.name, cat: a.category || 'Other', sub: a.sub_category || 'Other',
+        price: x.price, special: x.special, note: x.note, dealQty: x.dealQty, dealPrice: x.dealPrice, updated: x.updated });
+      productInfo[a.name] = { brand: a.brand, size: (a.name.match(/\d+(\.\d+)?\s?(kg|g|ml|L)\b/i) || [''])[0], desc: '' };
+      qty.push(0);
+    });
+    BAG_PRICE = shop.bag > 0 ? shop.bag : 1.40;
+    document.getElementById('search').value = '';
+    baseStartShop(s, askLimit);
+    if (!products.length) document.getElementById('list').innerHTML = '<p style="text-align:center;margin-top:30px;">No prices for this shop yet</p>';
+  };
+
+  window.renderCompare = function(){
+    var p = products[cmpIndex], shops = locations[chosenLocation], rows = [];
+    Object.keys(shops).forEach(function(s){
+      var x = (priceMap[shops[s].id] || {})[p.id];
+      if (x) rows.push({ shop: s, x: x, km: shops[s].km, place: shops[s].place });
+    });
+    rows.sort(function(a, b){ return a.x.price - b.x.price; });
+    var h = '<div class="dPhoto" style="height:110px;">Product photo</div><div class="dName">' + p.name + '</div><div class="dLine">Area: ' + chosenLocation + '</div>';
+    rows.forEach(function(r, n){
+      h += '<div class="cShop' + (n === 0 ? ' best' : '') + '">';
+      h += '<div class="cTop"><span class="cName">' + r.shop + (n === 0 ? '<span class="badge">Cheapest</span>' : '') + '</span><span class="cPrice">' + money(r.x.price) + '</span></div>';
+      if (r.x.note) h += '<div class="cLine"><b>' + r.x.note + '</b></div>';
+      h += '<div class="cLine">' + r.place + (r.km ? '  |  ' + r.km : '') + '</div>';
+      h += '<div class="cLine">Price updated ' + r.x.updated + '</div>';
+      if (r.shop === chosenShop) h += '<div class="cLine"><b>You are here</b></div>';
+      else h += '<button class="cGo" onclick="goToShop(\'' + r.shop + '\')">Go to this shop</button>';
+      h += '</div>';
+    });
+    document.getElementById('compareBody').innerHTML = h;
+  };
+
+  window.openTrolleyCompare = function(){
+    if (itemsTotal() === 0) { alert('Add products to your trolley first'); return; }
+    var shops = locations[chosenLocation];
+    var rows = Object.keys(shops).map(function(s){
+      var bag = shops[s].bag > 0 ? shops[s].bag : 1.40;
+      var total = bagQty * bag, missNames = [];
+      products.forEach(function(p, i){
+        if (qty[i] < 1) return;
+        var x = (priceMap[shops[s].id] || {})[p.id];
+        if (!x) { missNames.push(p.name); return; }
+        total += lineTotal(x, qty[i], x.price);
+      });
+      return { shop: s, total: total, missing: missNames.length, missNames: missNames, km: shops[s].km, place: shops[s].place };
+    });
+    rows.sort(function(a, b){ return (a.missing - b.missing) || (a.total - b.total); });
+    tcRows = rows;
+    var h = '<div class="dName" style="margin-top:12px;">Compare trolley</div><div class="dLine">Area: ' + chosenLocation + '</div>';
+    rows.forEach(function(r, n){
+      var best = n === 0 && r.missing === 0, save = grandTotal() - r.total;
+      h += '<div class="cShop' + (best ? ' best' : '') + '">';
+      h += '<div class="cTop"><span class="cName">' + r.shop + (best ? '<span class="badge">Cheapest</span>' : '') + '</span><span class="cPrice">' + money(r.total) + '</span></div>';
+      h += '<div class="cLine">' + r.place + (r.km ? '  |  ' + r.km : '') + '</div>';
+      if (r.missing > 0) h += '<div class="cLine" style="cursor:pointer;text-decoration:underline;" onclick="showMissing(' + n + ')"><b>' + r.missing + (r.missing === 1 ? ' item' : ' items') + ' missing (tap to see)</b></div>';
+      else if (save > 0.005) h += '<div class="cLine"><b>You save ' + money(save) + '</b></div>';
+      if (r.shop === chosenShop) h += '<div class="cLine"><b>You are here</b></div>';
+      else h += '<button class="cGo" onclick="goFromTrolley(\'' + r.shop + '\')">Go to this shop</button>';
+      h += '</div>';
+    });
+    document.getElementById('tcBody').innerHTML = h;
+    document.getElementById('tcScreen').style.display = 'block';
+  };
+
+  loadSheet();
 </script>
 </body>
 </html>
