@@ -871,9 +871,9 @@
     scanning = true;
     loadScanner(function(){
       if (!scanning || reader) return;
-      var r = new Html5Qrcode('reader', { experimentalFeatures: { useBarCodeDetectorIfSupported: false } });
+      var r = new Html5Qrcode('reader', { formatsToSupport: [Html5QrcodeSupportedFormats.EAN_13, Html5QrcodeSupportedFormats.EAN_8, Html5QrcodeSupportedFormats.UPC_A, Html5QrcodeSupportedFormats.UPC_E], experimentalFeatures: { useBarCodeDetectorIfSupported: false } });
       reader = r;
-      r.start({ facingMode: 'environment' }, { fps: 10, qrbox: { width: 280, height: 160 } }, function(code){
+      r.start({ facingMode: 'environment' }, { fps: 25, disableFlip: true, qrbox: function(w, h){ return { width: Math.floor(w * 0.9), height: Math.floor(Math.max(60, Math.min(h * 0.4, 180))) }; }, videoConstraints: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 }, advanced: [{ focusMode: 'continuous' }] } }, function(code){
         if (scanning) findCode(code);
       }).then(function(){
         if (!scanning) { r.stop().catch(function(){}); return; }
