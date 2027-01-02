@@ -781,6 +781,57 @@
   }
   function num(v){ return parseFloat(String(v).replace('R','').replace(',','.')); }
 
+  // ---------- BARCODE SCANNER ----------
+  var camStream = null, scanning = false;
+  var scanBtn = document.createElement('button');
+  scanBtn.textContent = 'Scan barcode';
+  scanBtn.style.cssText = 'display:block;width:100%;box-sizing:border-box;margin:8px 0;padding:11px;border:none;border-radius:8px;background:#1f5eff;color:#fff;font-size:14px;';
+  document.getElementById('search').insertAdjacentElement('afterend', scanBtn);
+  var scanBox = document.createElement('div');
+  scanBox.style.cssText = 'display:none;position:fixed;inset:0;background:#000;color:#fff;z-index:80;padding:16px;text-align:center;overflow-y:auto;';
+  scanBox.innerHTML = '<video id="cam" autoplay playsinline muted style="width:100%;max-height:55vh;"></video><p id="scanMsg"></p><input id="codeInput" inputmode="numeric" placeholder="Or type the barcode number" style="padding:10px;width:90%;font-size:16px;"><br><button id="codeGo" style="margin:10px;padding:10px 20px;">Find</button><button id="codeClose" style="margin:10px;padding:10px 20px;">Close</button>';
+  document.body.appendChild(scanBox);
+
+  function stopScan(){
+    scanning = false;
+    if (camStream) camStream.getTracks().forEach(function(t){ t.stop(); });
+    camStream = null;
+    scanBox.style.display = 'none';
+  }
+  function findCode(code){
+    var msg = document.getElementById('scanMsg');
+    for (var i = 0; i < products.length; i++) {
+      if (products[i].barcode === code) { stopScan(); openDetail(i); return true; }
+    }
+    var other = allProducts.filter(function(a){ return a.barcode === code; })[0];
+    msg.textContent = other ? other.name + ' has no price at this shop' : 'Barcode ' + code + ' is not in the app yet';
+    return false;
+  }
+  scanBtn.onclick = function(){
+    var msg = document.getElementById('scanMsg');
+    scanBox.style.display = 'block';
+    document.getElementById('codeInput').value = '';
+    if (!('BarcodeDetector' in window) || !navigator.mediaDevices) { msg.textContent = 'This phone cannot scan here. Type the number.'; return; }
+    msg.textContent = 'Point the camera at the barcode';
+    scanning = true;
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }).then(function(s){
+      if (!scanning) { s.getTracks().forEach(function(t){ t.stop(); }); return; }
+      camStream = s;
+      var video = document.getElementById('cam');
+      video.srcObject = s;
+      var detector = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e'] });
+      (function look(){
+        if (!scanning) return;
+        detector.detect(video).then(function(found){
+          if (found.length && findCode(found[0].rawValue)) return;
+          setTimeout(look, 300);
+        }).catch(function(){ setTimeout(look, 300); });
+      })();
+    }).catch(function(){ msg.textContent = 'Allow the camera, or type the number.'; });
+  };
+  document.getElementById('codeGo').onclick = function(){ findCode(document.getElementById('codeInput').value.trim()); };
+  document.getElementById('codeClose').onclick = stopScan;
+
   function loadSheet(){
     var msg = document.getElementById('empty');
     msg.textContent = 'Loading prices...';
@@ -836,7 +887,7 @@
     allProducts.forEach(function(a){
       var x = items[a.product_id];
       if (!x) return;
-      products.push({ id: a.product_id, name: a.name, photo: a.product_photo_url || a.image_url, cat: a.category || 'Other', sub: a.sub_category || 'Other',
+      products.push({ id: a.product_id, name: a.name, photo: a.product_photo_url || a.image_url, barcode: a.barcode, cat: a.category || 'Other', sub: a.sub_category || 'Other',
         price: x.price, special: x.special, note: x.note, dealQty: x.dealQty, dealPrice: x.dealPrice, updated: x.updated });
       productInfo[a.name] = { brand: a.brand, size: (a.name.match(/\d+(\.\d+)?\s?(kg|g|ml|L)\b/i) || [''])[0], desc: '' };
       qty.push(0);
