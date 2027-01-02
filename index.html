@@ -884,6 +884,49 @@
   };
   document.getElementById('codeClose').onclick = function(){ stopScan(); };
 
+  // ---------- AREA AND SHOP TYPE ----------
+  var areaSelect = document.createElement('select'), typeSelect = document.createElement('select');
+  areaSelect.className = typeSelect.className = shopSelect.className;
+  areaSelect.style.cssText = typeSelect.style.cssText = shopSelect.style.cssText;
+  areaSelect.style.display = typeSelect.style.display = 'none';
+  shopSelect.parentNode.insertBefore(areaSelect, shopSelect);
+  shopSelect.parentNode.insertBefore(typeSelect, shopSelect);
+
+  function sameType(shop){
+    var mine = (locations[chosenLocation] || {})[chosenShop];
+    return !mine || shop.type === mine.type;
+  }
+  function unique(list){ return list.filter(function(v, i){ return v && list.indexOf(v) === i; }).sort(); }
+  function fillSelect(sel, first, list){
+    sel.innerHTML = '';
+    [''].concat(list).forEach(function(v){
+      var o = document.createElement('option'); o.value = v; o.textContent = v || first; sel.appendChild(o);
+    });
+  }
+  function fillShops(){
+    var shops = locations[locSelect.value] || {};
+    shopSelect.innerHTML = '<option value="">Select a shop</option>';
+    Object.keys(shops).sort().forEach(function(s){
+      var x = shops[s];
+      if (areaSelect.value && x.area !== areaSelect.value) return;
+      if (typeSelect.value && x.type !== typeSelect.value) return;
+      var o = document.createElement('option'); o.value = s; o.textContent = s + (x.label ? ' - ' + x.label : ''); shopSelect.appendChild(o);
+    });
+  }
+  locSelect.addEventListener('change', function(){
+    var shops = locations[locSelect.value] || {};
+    var all = Object.keys(shops).map(function(s){ return shops[s]; });
+    var areas = unique(all.map(function(x){ return x.area; }));
+    var types = unique(all.map(function(x){ return x.type; }));
+    fillSelect(areaSelect, 'All areas', areas);
+    fillSelect(typeSelect, 'All shop types', types);
+    areaSelect.style.display = areas.length ? '' : 'none';
+    typeSelect.style.display = types.length ? '' : 'none';
+    if (locSelect.value) fillShops();
+  });
+  areaSelect.addEventListener('change', fillShops);
+  typeSelect.addEventListener('change', fillShops);
+
   function loadSheet(){
     var msg = document.getElementById('empty');
     msg.textContent = 'Loading prices...';
@@ -908,10 +951,10 @@
         if (!s.shop_id || !s.shop_name || !s.location) return;
         var items = priceMap[s.shop_id] || {};
         if (!locations[s.location]) locations[s.location] = {};
-        locations[s.location][s.shop_name] = {
+        locations[s.location][locations[s.location][s.shop_name] ? s.shop_name + ' (' + (s.area || s.shop_id) + ')' : s.shop_name] = {
           id: s.shop_id, place: s.location,
           km: s.distance_km ? s.distance_km + ' km' : '',
-          bag: num(s.plasticbag_price), photo: s.shop_photo_url,
+          bag: num(s.plasticbag_price), photo: s.shop_photo_url, area: s.area || '', type: s.shop_type || 'Groceries', label: s.shop_label || '',
           special: Object.keys(items).some(function(k){ return items[k].special; })
         };
       });
@@ -954,7 +997,7 @@
     var p = products[cmpIndex], shops = locations[chosenLocation], rows = [];
     Object.keys(shops).forEach(function(s){
       var x = (priceMap[shops[s].id] || {})[p.id];
-      if (x) rows.push({ shop: s, x: x, km: shops[s].km, place: shops[s].place });
+      if (x && sameType(shops[s])) rows.push({ shop: s, x: x, km: shops[s].km, place: shops[s].place });
     });
     rows.sort(function(a, b){ return a.x.price - b.x.price; });
     var h = pic(p.photo, 'dPhoto', 'Product photo', 'width:100%;height:110px;object-fit:contain;') + '<div class="dName">' + p.name + '</div><div class="dLine">Area: ' + chosenLocation + '</div>';
@@ -974,7 +1017,7 @@
   window.openTrolleyCompare = function(){
     if (itemsTotal() === 0) { alert('Add products to your trolley first'); return; }
     var shops = locations[chosenLocation];
-    var rows = Object.keys(shops).map(function(s){
+    var rows = Object.keys(shops).filter(function(s){ return sameType(shops[s]); }).map(function(s){
       var bag = shops[s].bag > 0 ? shops[s].bag : 1.40;
       var total = bagQty * bag, missNames = [];
       products.forEach(function(p, i){
