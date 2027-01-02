@@ -798,10 +798,21 @@
     camStream = null;
     scanBox.style.display = 'none';
   }
+  var audio = null;
+  scanBtn.addEventListener('click', function(){
+    try { if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch (e) {}
+  });
+  function beep(){
+    if (!audio) return;
+    var o = audio.createOscillator(), g = audio.createGain();
+    o.type = 'square'; o.frequency.value = 1200; g.gain.value = 0.2;
+    o.connect(g); g.connect(audio.destination);
+    o.start(); o.stop(audio.currentTime + 0.15);
+  }
   function findCode(code){
     var msg = document.getElementById('scanMsg');
     for (var i = 0; i < products.length; i++) {
-      if (products[i].barcode === code) { stopScan(); openDetail(i); return true; }
+      if (products[i].barcode === code) { beep(); stopScan(); openDetail(i); return true; }
     }
     var other = allProducts.filter(function(a){ return a.barcode === code; })[0];
     msg.textContent = other ? other.name + ' has no price at this shop' : 'Barcode ' + code + ' is not in the app yet';
