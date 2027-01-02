@@ -830,7 +830,48 @@
     }).catch(function(){ msg.textContent = 'Allow the camera, or type the number.'; });
   };
   document.getElementById('codeGo').onclick = function(){ findCode(document.getElementById('codeInput').value.trim()); };
-  document.getElementById('codeClose').onclick = stopScan;
+  // camera reader with a green scanning line
+  document.getElementById('cam').style.display = 'none';
+  var readerWrap = document.createElement('div');
+  readerWrap.style.cssText = 'position:relative;overflow:hidden;';
+  readerWrap.innerHTML = '<style>@keyframes scanmove{0%{top:30%}50%{top:70%}100%{top:30%}}</style><div id="reader" style="width:100%;"></div><div id="scanLine" style="display:none;position:absolute;left:8%;right:8%;height:3px;background:#00ff66;box-shadow:0 0 8px #00ff66;z-index:5;animation:scanmove 2s linear infinite;"></div>';
+  scanBox.insertBefore(readerWrap, scanBox.firstChild);
+  var reader = null;
+
+  stopScan = function(){
+    scanning = false;
+    document.getElementById('scanLine').style.display = 'none';
+    var r = reader; reader = null;
+    if (r) { try { r.stop().then(function(){ r.clear(); }).catch(function(){}); } catch (e) {} }
+    scanBox.style.display = 'none';
+  };
+  function loadScanner(done, fail){
+    if (window.Html5Qrcode) return done();
+    var s = document.createElement('script');
+    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js';
+    s.onload = done; s.onerror = fail;
+    document.head.appendChild(s);
+  }
+  scanBtn.onclick = function(){
+    var msg = document.getElementById('scanMsg');
+    scanBox.style.display = 'block';
+    document.getElementById('codeInput').value = '';
+    msg.textContent = 'Starting camera...';
+    scanning = true;
+    loadScanner(function(){
+      if (!scanning || reader) return;
+      var r = new Html5Qrcode('reader', { experimentalFeatures: { useBarCodeDetectorIfSupported: false } });
+      reader = r;
+      r.start({ facingMode: 'environment' }, { fps: 10, qrbox: { width: 280, height: 160 } }, function(code){
+        if (scanning) findCode(code);
+      }).then(function(){
+        if (!scanning) { r.stop().catch(function(){}); return; }
+        msg.textContent = 'Hold the barcode inside the box';
+        document.getElementById('scanLine').style.display = 'block';
+      }).catch(function(){ reader = null; msg.textContent = 'Allow the camera, or type the number.'; });
+    }, function(){ msg.textContent = 'Camera reader needs data. Type the number.'; });
+  };
+  document.getElementById('codeClose').onclick = function(){ stopScan(); };
 
   function loadSheet(){
     var msg = document.getElementById('empty');
